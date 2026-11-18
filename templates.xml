@@ -57,12 +57,4 @@
             <OnLoad method="OnLoad"/>
         </Scripts>
     </Frame>
-
-    <!-- A tameable beast on the zone maps. The size, the round dot and the mixin are in world_map.lua. -->
-    <Frame name="MiniTweakerHunterPetPinTemplate" mixin="MiniTweakerHunterPetPinMixin" enableMouse="true" virtual="true">
-        <Size x="12" y="12"/>
-        <Scripts>
-            <OnLoad method="OnLoad"/>
-        </Scripts>
-    </Frame>
 </Ui>

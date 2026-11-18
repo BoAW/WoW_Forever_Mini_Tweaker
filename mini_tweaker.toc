@@ -2,14 +2,13 @@
 ## Version: 0.4.0
 ## Title: Mini Tweaker
 ## Author: Féone Hunt - EU - PVE
-## Notes: Small tweaks to the default UI: micro menu, bag bar, chat and target frame. Options: /minitweaker or /mtw
+## Notes: Small tweaks to the default UI: micro menu, bag bar, chat, target frame, nameplates, merchant, minimap and world map. Options: /minitweaker or /mtw
 ## SavedVariables: MiniTweakerDB
 
 core.lua
 movable.lua
 data\zone_levels.lua
 data\dungeons.lua
-data\hunter_pets.lua
 bag_bar.lua
 micro_menu.lua
 chat.lua

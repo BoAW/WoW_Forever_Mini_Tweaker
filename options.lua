@@ -2,9 +2,9 @@ local addonName, ns = ...
 
 -- Shown at the top of the Mini Tweaker page itself.
 local DESCRIPTION = "Mini Tweaker makes small changes to the default interface. It can hide art you do not "
-    .. "need, show the bag slots as circles, mark the mobs you still need for a quest and write the "
-    .. "suggested levels on the world map. Each page under Mini Tweaker in the list holds the options "
-    .. "for one part of the screen."
+    .. "need, show the bag slots as circles, mark the mobs you still need for a quest, sell junk without "
+    .. "asking, and show zone levels, flight paths and dungeon entrances on the world map. "
+    .. "Each page under Mini Tweaker in the list holds the options for one part of the screen."
 
 -- Shown at the bottom of the Mini Tweaker page, newest version first.
 -- Each line must fit on one line of the page.
@@ -13,7 +13,6 @@ local CHANGELOG = {
         version = "0.4.0",
         date = "14 November 2026",
         changes = {
-            "Hunter pets on the zone maps, one dot per beast or one for every spawn.",
             "Dungeon entrances on the zone maps.",
             "Hide the day and night icon, or move it around the minimap or freely.",
             "Move the World refresh bar with Shift and drag, and put it back with Reset.",
@@ -197,20 +196,6 @@ local OPTIONS = {
         end,
     },
     {
-        key = "hunterPetsOnMap",
-        area = "World map",
-        label = "Show hunter pets",
-        tooltip = "Shows the beasts a hunter can tame on the zone maps. Point at one to see the beast, "
-            .. "its levels and its family. The button in the top right corner of the map changes it too."
-            .. "\nOne per beast: one dot in the middle of where the beast is found."
-            .. "\nAll spawns: a dot for every place the beast can be found.",
-        default = "off",
-        choices = ns.HUNTER_PET_MODES,
-        apply = function()
-            ns.UpdateHunterPets()
-        end,
-    },
-    {
         key = "moveWorldRefreshBar",
         area = "World refresh",
         label = "Move world refresh bar",
@@ -304,6 +289,15 @@ local function AttachPreview(initializer, createPreview)
     end)
 end
 
+-- A row of text, built on a template in templates.xml (wrapping text unless another is given).
+local function CreateTextInitializer(text, template)
+    local initializer = Settings.CreateElementInitializer(template or "MiniTweakerSettingsTextTemplate", {})
+    hooksecurefunc(initializer, "InitFrame", function(_, frame)
+        frame.Text:SetText(text)
+    end)
+    return initializer
+end
+
 local function AddOption(category, layout, option)
     if option.button then
         layout:AddInitializer(CreateSettingsButtonInitializer(option.label, option.buttonText,
@@ -342,15 +336,6 @@ local function AddOption(category, layout, option)
             option.apply(value)
         end)
     end
-end
-
--- A row of text, built on a template in templates.xml (wrapping text unless another is given).
-local function CreateTextInitializer(text, template)
-    local initializer = Settings.CreateElementInitializer(template or "MiniTweakerSettingsTextTemplate", {})
-    hooksecurefunc(initializer, "InitFrame", function(_, frame)
-        frame.Text:SetText(text)
-    end)
-    return initializer
 end
 
 -- The About section: the icon, with the version and author from the .toc file beside it.
