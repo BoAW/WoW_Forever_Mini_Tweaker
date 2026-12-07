@@ -19,6 +19,11 @@
         <Size y="20"/>
     </Frame>
 
+    <!-- The same row, two lines high, for the explaining text under an option. -->
+    <Frame name="MiniTweakerSettingsDescriptionTemplate" inherits="MiniTweakerSettingsTextTemplate" virtual="true">
+        <Size y="44"/>
+    </Frame>
+
     <!-- The About section: the addon's icon with the lines of text beside it. -->
     <Frame name="MiniTweakerSettingsAboutTemplate" virtual="true">
         <Size y="64"/>
@@ -39,15 +44,39 @@
         </Layers>
     </Frame>
 
-    <!-- The game's flight point pin under a name of its own, so the game and world_map.lua
-         each remove only their own pins (the map removes pins by template name). -->
-    <Frame name="MiniTweakerFlightPointPinTemplate" inherits="FlightPointPinTemplate" virtual="true"/>
-
     <!-- A dungeon entrance on the zone maps. The mixin is in world_map.lua. The map pins get no
          OnEnter or OnLeave here: the map calls the mixin's OnMouseEnter and OnMouseLeave itself
          and stops with an error on a new pin that has scripts of its own. -->
     <Frame name="MiniTweakerDungeonPinTemplate" mixin="MiniTweakerDungeonPinMixin" enableMouse="true" virtual="true">
         <Size x="32" y="32"/>
+        <Layers>
+            <Layer level="ARTWORK">
+                <Texture parentKey="Texture" setAllPoints="true"/>
+            </Layer>
+        </Layers>
+        <Scripts>
+            <OnLoad method="OnLoad"/>
+        </Scripts>
+    </Frame>
+
+    <!-- A boat, ferry, zeppelin or skyship stop on the zone maps, built like the dungeon
+         entrance above. The mixin is in world_map.lua. -->
+    <Frame name="MiniTweakerTransportPinTemplate" mixin="MiniTweakerTransportPinMixin" enableMouse="true" virtual="true">
+        <Size x="28" y="28"/>
+        <Layers>
+            <Layer level="ARTWORK">
+                <Texture parentKey="Texture" setAllPoints="true"/>
+            </Layer>
+        </Layers>
+        <Scripts>
+            <OnLoad method="OnLoad"/>
+        </Scripts>
+    </Frame>
+
+    <!-- A vendor's spot on the zone map, while the vendor is pointed at or kept in the vendor
+         list, built like the dungeon entrance above. The mixin is in vendor_list.lua. -->
+    <Frame name="MiniTweakerVendorPinTemplate" mixin="MiniTweakerVendorPinMixin" enableMouse="true" virtual="true">
+        <Size x="20" y="20"/>
         <Layers>
             <Layer level="ARTWORK">
                 <Texture parentKey="Texture" setAllPoints="true"/>

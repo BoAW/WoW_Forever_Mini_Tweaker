@@ -69,8 +69,8 @@ ns.DUNGEON_ENTRANCES = {
         { name = "Scholomance", x = 0.698, y = 0.760, levels = { 58, 60 } },
     },
     ["Eastern Plaguelands"] = {
-        { name = "Stratholme: Living Side", x = 0.309, y = 0.152, levels = { 58, 60 } },
-        { name = "Stratholme: Undead Side", x = 0.483, y = 0.218, levels = { 58, 60 } },
+        { name = "Stratholme: Living Side", x = 0.261, y = 0.113, levels = { 58, 60 } },
+        { name = "Stratholme: Undead Side", x = 0.415, y = 0.178, levels = { 58, 60 } },
     },
 
     -- Kalimdor

@@ -1,9 +1,10 @@
 local _, ns = ...
 
--- The small day and night icon at the top of the minimap. Blizzard gives it no name, so it is
--- found among the minimap's child frames by its art. It can be hidden, and moved with Shift
--- and drag through the shared mover in movable.lua: around the minimap's edge or freely.
-local ART_NAME = "DayCycle"
+-- The small day and night icon at the top of the minimap. Blizzard keeps it as
+-- MinimapCluster.DielFrame; if that is missing, it is found among the minimap's child frames
+-- by its art, whose name changes between day and night. It can be hidden, and moved with
+-- Shift and drag through the shared mover in movable.lua: around the minimap's edge or freely.
+local ART_NAMES = { "DayCycle", "NightCycle", "Frame-Cycle" }
 -- Blizzard may create the icon a little after login, so it is looked for a few more times.
 local SEARCH_TRIES = 10
 
@@ -44,18 +45,27 @@ end
 local function HasDayCycleArt(child)
     for _, region in ipairs({ child:GetRegions() }) do
         local atlas = region.GetAtlas and region:GetAtlas()
-        if atlas and atlas:find(ART_NAME, 1, true) then
-            return true
+        if type(atlas) == "string" then
+            for _, name in ipairs(ART_NAMES) do
+                if atlas:find(name, 1, true) then
+                    return true
+                end
+            end
         end
     end
     return false
 end
 
 local function FindFrame()
+    if MinimapCluster and MinimapCluster.DielFrame then
+        return MinimapCluster.DielFrame
+    end
     for _, parent in ipairs({ MinimapCluster and MinimapCluster.MinimapContainer, MinimapCluster, Minimap }) do
-        for _, child in ipairs({ parent:GetChildren() }) do
-            if HasDayCycleArt(child) then
-                return child
+        if parent then
+            for _, child in ipairs({ parent:GetChildren() }) do
+                if HasDayCycleArt(child) then
+                    return child
+                end
             end
         end
     end

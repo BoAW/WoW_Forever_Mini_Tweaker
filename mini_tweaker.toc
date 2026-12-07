@@ -1,22 +1,36 @@
 ## Interface: 16001
-## Version: 0.4.0
+## Version: 0.5.0
 ## Title: Mini Tweaker
 ## Author: Féone Hunt - EU - PVE
 ## Notes: Small tweaks to the default UI: micro menu, bag bar, chat, target frame, nameplates, merchant, minimap and world map. Options: /minitweaker or /mtw
 ## SavedVariables: MiniTweakerDB
 
+map_button.lua
+map_toggles.lua
 core.lua
 movable.lua
 data\zone_levels.lua
 data\dungeons.lua
+data\quest_mobs.lua
+data\transports.lua
+data\vendors.lua
+data\vendor_items.lua
+data\quest_items.lua
 bag_bar.lua
 micro_menu.lua
 chat.lua
+chat_quest_links.lua
 quest_markers.lua
 world_map.lua
+vendor_list.lua
 minimap_button.lua
 minimap_day_cycle.lua
 merchant.lua
+gossip.lua
+trade_skills.lua
+quest_items.lua
 world_refresh.lua
+action_blocked.lua
+log.lua
 templates.xml
 options.lua

@@ -9,6 +9,11 @@ local questMarkers = {}
 
 local LINE_TYPES = Enum and Enum.TooltipDataLineType or {}
 
+-- True when the game hides the value from addons (a secret value); it cannot be read then.
+local function IsSecret(value)
+    return issecretvalue ~= nil and issecretvalue(value)
+end
+
 -- Characters can have a surname. The tooltip writes "First Surname" with a space; a name
 -- that holds the surname separator is brought to that form.
 local SURNAME_SEPARATOR = Constants and Constants.CharacterNameSeparatorConsts
@@ -49,7 +54,10 @@ local function HasOpenQuestObjective(unit)
     local playerFirstName = playerName:match("^(%S+)") or playerName
     local ownQuest = true
     for _, line in ipairs(data.lines) do
-        if line.type == LINE_TYPES.QuestTitle then
+        if IsSecret(line.type) or IsSecret(line.leftText) or IsSecret(line.completed) then
+            -- Hidden from addons (e.g. in combat): the tooltip cannot be read.
+            return false
+        elseif line.type == LINE_TYPES.QuestTitle then
             ownQuest = true
         elseif line.type == LINE_TYPES.QuestPlayer then
             ownQuest = IsPlayerQuestLine(line.leftText, playerName, playerFirstName)
@@ -63,6 +71,61 @@ local function HasOpenQuestObjective(unit)
             elseif not line.completed then
                 return true
             end
+        end
+    end
+    return false
+end
+
+-- The addon's own list (data\quest_mobs.lua) by creature ID: for each quest a listed mob
+-- belongs to, true (the whole quest) or the number of the one objective it is for.
+-- Built once, as the list does not change.
+local LISTED_MOB_QUESTS = {}
+for _, entry in ipairs(ns.QUEST_MOBS or {}) do
+    for _, creatureID in ipairs(entry.mobs) do
+        LISTED_MOB_QUESTS[creatureID] = LISTED_MOB_QUESTS[creatureID] or {}
+        for _, questID in ipairs(entry.quests) do
+            LISTED_MOB_QUESTS[creatureID][questID] = entry.objective or true
+        end
+    end
+end
+
+-- True when the listed mob is still needed for the quest: the quest is not complete and,
+-- when the mob is for one objective, that objective is not finished.
+local function IsStillNeeded(questID, objective)
+    if C_QuestLog.IsComplete(questID) then
+        return false
+    end
+    if objective == true or not C_QuestLog.GetQuestObjectives then
+        return true
+    end
+    local info = (C_QuestLog.GetQuestObjectives(questID) or {})[objective]
+    return not (info and info.finished)
+end
+
+-- The creature (NPC) ID of a unit, from its GUID ("Creature-0-...-<ID>-<spawn>").
+local function GetCreatureID(unit)
+    local guid = UnitGUID(unit)
+    if IsSecret(guid) then
+        return nil
+    end
+    local unitType, _, _, _, _, creatureID = strsplit("-", guid or "")
+    if unitType == "Creature" or unitType == "Vehicle" then
+        return tonumber(creatureID)
+    end
+end
+
+-- True when the unit is on the addon's own list for a quest in the log that still needs it.
+local function IsListedQuestMob(unit)
+    local creatureID = GetCreatureID(unit)
+    local quests = creatureID and LISTED_MOB_QUESTS[creatureID]
+    if not quests then
+        return false
+    end
+    for index = 1, C_QuestLog.GetNumQuestLogEntries() do
+        local info = C_QuestLog.GetInfo(index)
+        if info and not info.isHeader and quests[info.questID]
+                and IsStillNeeded(info.questID, quests[info.questID]) then
+            return true
         end
     end
     return false
@@ -118,7 +181,8 @@ local function UpdateQuestMarker(unit)
         return
     end
 
-    local show = MiniTweakerDB.questMobMarkers and not UnitIsPlayer(unit) and HasOpenQuestObjective(unit)
+    local show = MiniTweakerDB.questMobMarkers and not UnitIsPlayer(unit)
+        and (HasOpenQuestObjective(unit) or IsListedQuestMob(unit))
     if not show then
         if questMarkers[plate] then
             questMarkers[plate]:Hide()

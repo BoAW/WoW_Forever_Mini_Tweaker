@@ -3,12 +3,44 @@ local addonName, ns = ...
 -- Shown at the top of the Mini Tweaker page itself.
 local DESCRIPTION = "Mini Tweaker makes small changes to the default interface. It can hide art you do not "
     .. "need, show the bag slots as circles, mark the mobs you still need for a quest, sell junk without "
-    .. "asking, and show zone levels, flight paths and dungeon entrances on the world map. "
+    .. "asking, and show zone levels, dungeon entrances, boats and zeppelins on the world map. "
     .. "Each page under Mini Tweaker in the list holds the options for one part of the screen."
 
 -- Shown at the bottom of the Mini Tweaker page, newest version first.
 -- Each line must fit on one line of the page.
 local CHANGELOG = {
+    {
+        version = "0.5.0",
+        date = "7 December 2026",
+        changes = {
+            "Boat, ferry, zeppelin, skyship and tram stops on the zone maps.",
+            "Point at a stop to see where it goes, how long the trip takes and who it is for.",
+            "The boat and zeppelin routes as lines on the world and continent maps.",
+            "A Routes checkbox on the map, in a box shared with Flight Hub.",
+            "The box with the Routes checkbox can be folded up, so it is not in the way.",
+            "Show Alliance, Show Horde and Show Both for the routes.",
+            "A button on the world map with a menu of the World map options.",
+            "The map button is shared with Pet Map and Flight Hub when they are installed.",
+            "The flight paths have moved to a new addon, Flight Hub.",
+            "A Vendors window beside the map with the vendors in the zone, by kind.",
+            "Point at a vendor to see what it sells, and click it to keep its pin.",
+            "An Items button on each vendor shows everything it sells, with prices.",
+            "Search for an item to find the vendors in every zone that sell it.",
+            "Vendors missing from the list are added when you open them.",
+            "Selected vendors can also be shown on the minimap.",
+            "Choose the text size of the Vendors windows.",
+            "Show the quest a quest item is used for in its tooltip.",
+            "Quest links sent as plain text by Questie can be clicked in the chat.",
+            "/mtw log opens a log window with the chat text, ready to copy.",
+            "Headers you collapse in the profession window stay collapsed.",
+            "Open the bank directly when the banker has no other option.",
+            "Choose the only option in an NPC dialogue at once.",
+            "Quest markers also on mobs the game does not name for the quest.",
+            "The chat names the addon behind \"Interface action failed\".",
+            "The levels of Tirisfal Glades and Western Plaguelands moved onto the land.",
+            "The day and night icon on the minimap is found at night too.",
+        },
+    },
     {
         version = "0.4.0",
         date = "14 November 2026",
@@ -148,6 +180,45 @@ local OPTIONS = {
         apply = ns.SetSellJunkWithoutConfirmation,
     },
     {
+        key = "keepTradeSkillHeadersCollapsed",
+        area = "Professions",
+        label = "Keep headers collapsed",
+        tooltip = "Headers you collapse in the profession window stay collapsed, also when the game "
+            .. "opens them again by itself and after a reload. Remembered for each profession.",
+        default = true,
+        apply = ns.SetKeepTradeSkillHeadersCollapsed,
+    },
+    {
+        key = "showQuestForQuestItems",
+        area = "Bags",
+        label = "Show quest for quest items",
+        tooltip = "Adds a line to the tooltip of quest items: the quest in your quest log the item is used for, "
+            .. "or Used for: Unknown when no quest in your log names it (not for items with a Use: effect).",
+        default = true,
+        apply = ns.SetShowQuestForQuestItems,
+    },
+    {
+        key = "openBankDirectly",
+        area = "NPC dialogue",
+        label = "Open the bank directly",
+        tooltip = "When you talk to a banker whose only option is the bank, the bank opens at once, "
+            .. "without the dialogue window first.",
+        showTooltipBelow = true,
+        default = false,
+        apply = ns.SetOpenBankDirectly,
+    },
+    {
+        key = "chooseOnlyOption",
+        area = "NPC dialogue",
+        label = "Choose the only option",
+        tooltip = "When you talk to an NPC whose dialogue has only one option and no quests, that option "
+            .. "is chosen at once, without the dialogue window first. This applies to every NPC, "
+            .. "whatever the option does.",
+        showTooltipBelow = true,
+        default = false,
+        apply = ns.SetChooseOnlyOption,
+    },
+    {
         key = "questMobMarkers",
         area = "Nameplates",
         label = "Mark quest mobs",
@@ -158,6 +229,7 @@ local OPTIONS = {
     {
         key = "zoneLevelsOnMap",
         area = "World map",
+        maps = "continent",
         label = "Show zone levels",
         tooltip = "Shows the suggested levels in each zone on the continent map.",
         default = true,
@@ -166,33 +238,134 @@ local OPTIONS = {
         end,
     },
     {
-        key = "knownFlightPathsOnMap",
-        area = "World map",
-        label = "Show known flight paths",
-        tooltip = "Shows the flight paths you know on the zone maps.",
-        default = true,
-        apply = function()
-            ns.UpdateFlightPaths()
-        end,
-    },
-    {
-        key = "undiscoveredFlightPathsOnMap",
-        area = "World map",
-        label = "Show undiscovered flight paths",
-        tooltip = "Shows the flight paths you have not found yet on the zone maps.",
-        default = false,
-        apply = function()
-            ns.UpdateFlightPaths()
-        end,
-    },
-    {
         key = "dungeonEntrancesOnMap",
         area = "World map",
+        maps = "zone",
         label = "Show dungeon entrances",
         tooltip = "Shows the dungeon entrances on the zone maps. Point at one to see the dungeon and its levels.",
         default = true,
         apply = function()
             ns.UpdateDungeonEntrances()
+        end,
+    },
+    {
+        key = "transportsOnMap",
+        area = "World map",
+        maps = "zone",
+        label = "Show boats and zeppelins",
+        tooltip = "Shows the boat, ferry, zeppelin, skyship and tram stops on the zone maps. Point at one to see where it goes.",
+        default = true,
+        apply = function()
+            ns.UpdateTransports()
+        end,
+    },
+    {
+        key = "transportDetailsOnMap",
+        area = "World map",
+        maps = "zone",
+        label = "Show boat and zeppelin times and faction",
+        tooltip = "When you point at a boat, ferry, zeppelin, skyship or tram stop, shows how long each trip and a "
+            .. "whole round take, how long it waits at each stop, and who the route is for.",
+        default = true,
+    },
+    {
+        key = "transportRoutesOnMap",
+        area = "World map",
+        maps = "worldAndContinent",
+        label = "Show the routes as lines",
+        tooltip = "Shows the boat, ferry, zeppelin, skyship and tram routes as lines on the world map and the continent maps. "
+            .. "The Routes checkbox on the map turns them on and off too.",
+        default = true,
+        apply = function()
+            ns.UpdateTransports()
+            ForeverMapToggles.Update()
+        end,
+    },
+    {
+        key = "allianceOnMap",
+        area = "World map",
+        maps = "faction",
+        label = "Show Alliance",
+        tooltip = "Shows the Alliance boat routes on the maps.",
+        default = true,
+        apply = function()
+            ns.UpdateTransports()
+        end,
+    },
+    {
+        key = "hordeOnMap",
+        area = "World map",
+        maps = "faction",
+        label = "Show Horde",
+        tooltip = "Shows the Horde zeppelin and skyship routes on the maps.",
+        default = true,
+        apply = function()
+            ns.UpdateTransports()
+        end,
+    },
+    {
+        key = "bothFactionsOnMap",
+        area = "World map",
+        maps = "faction",
+        label = "Show Both",
+        tooltip = "Shows the boat and skyship routes for both factions on the maps.",
+        default = true,
+        apply = function()
+            ns.UpdateTransports()
+        end,
+    },
+    {
+        key = "vendorsOtherFaction",
+        area = "World map",
+        -- Named after the other faction, as Show Horde vendors for an Alliance player; the
+        -- faction is known when the settings are made at login.
+        getLabel = function()
+            local otherName = UnitFactionGroup("player") == "Horde" and FACTION_ALLIANCE or FACTION_HORDE
+            return ("Show %s vendors"):format(otherName)
+        end,
+        tooltip = "Also lists the vendors that only trade with the other faction in the Vendors window. "
+            .. "Names are green for your own faction, red for the other faction and yellow for both.",
+        default = false,
+        apply = function()
+            ns.UpdateVendorList()
+        end,
+    },
+    {
+        key = "vendorsOnMinimap",
+        area = "World map",
+        label = "Show selected vendors on the minimap",
+        tooltip = "Also shows the vendors you have selected in the Vendors window on the minimap. "
+            .. "Point at one to see what it sells. "
+            .. "The Vendors window has the same checkbox.",
+        default = false,
+        apply = function()
+            ns.UpdateVendorList()
+            ns.UpdateVendorMinimap()
+        end,
+    },
+    {
+        key = "vendorTextSize",
+        area = "World map",
+        label = "Vendor list text size",
+        tooltip = "The size of the text in the Vendors window and in the window with a vendor's items. "
+            .. "The windows grow with the text. Standard is the game's own small text. "
+            .. "The Aa button in the Vendors window changes it too.",
+        default = "standard",
+        choices = ns.TEXT_SIZES,
+        apply = function()
+            ns.ApplyVendorTextSize()
+        end,
+    },
+    {
+        -- A button, not a checkbox: it keeps no value of its own.
+        button = true,
+        area = "World map",
+        label = "Reset map button position",
+        buttonText = "Reset",
+        tooltip = "Puts the Mini Tweaker button on the world map back in its normal place in the top right corner, "
+            .. "and the box with the Routes checkbox in the bottom left corner.",
+        onClick = function()
+            ns.ResetWorldMapButtonPosition()
         end,
     },
     {
@@ -257,6 +430,27 @@ local OPTIONS = {
     },
 }
 
+-- The checkboxes on the World map page, for the menu of the button on the world map.
+function ns.GetWorldMapOptions()
+    local list = {}
+    for _, option in ipairs(OPTIONS) do
+        if option.area == "World map" and option.key and not option.button then
+            table.insert(list, option)
+        end
+    end
+    return list
+end
+
+-- Changes an option through its setting, so the settings page and the option's apply follow.
+function ns.SetOption(key, value)
+    local setting = Settings.GetSetting and Settings.GetSetting("MiniTweaker_" .. key)
+    if setting then
+        setting:SetValue(value)
+    else
+        MiniTweakerDB[key] = value
+    end
+end
+
 -- Each area is its own page under Mini Tweaker in the settings list, in alphabetical order.
 local function GetAreas()
     local areas, seen = {}, {}
@@ -315,7 +509,7 @@ local function AddOption(category, layout, option)
         Settings.CreateCheckbox(category, setting, option.tooltip)
     else
         local setting = Settings.RegisterAddOnSetting(category, "MiniTweaker_" .. option.key, option.key,
-            MiniTweakerDB, type(option.default), option.label, option.default)
+            MiniTweakerDB, type(option.default), option.getLabel and option.getLabel() or option.label, option.default)
         if option.choices then
             -- Older clients name it CreateDropDown.
             local createDropdown = Settings.CreateDropdown or Settings.CreateDropDown
@@ -332,9 +526,17 @@ local function AddOption(category, layout, option)
                 AttachPreview(initializer, option.createPreview)
             end
         end
+        -- Options read only when needed (such as a tooltip) have no apply.
         setting:SetValueChangedCallback(function(_, value)
-            option.apply(value)
+            if option.apply then
+                option.apply(value)
+            end
         end)
+    end
+
+    -- The tooltip is also shown as text under the option, for options that need explaining.
+    if option.showTooltipBelow then
+        layout:AddInitializer(CreateTextInitializer(option.tooltip, "MiniTweakerSettingsDescriptionTemplate"))
     end
 end
 
@@ -376,7 +578,7 @@ local function RegisterSettings()
     layout:AddInitializer(CreateSettingsListSectionHeaderInitializer("Changelog"))
     for _, entry in ipairs(CHANGELOG) do
         layout:AddInitializer(CreateTextInitializer(
-            NORMAL_FONT_COLOR:WrapTextInColorCode(entry.version .. " - " .. entry.date),
+            NORMAL_FONT_COLOR:WrapTextInColorCode(entry.date and (entry.version .. " - " .. entry.date) or entry.version),
             "MiniTweakerSettingsLineTemplate"))
         for _, change in ipairs(entry.changes) do
             layout:AddInitializer(CreateTextInitializer("- " .. change, "MiniTweakerSettingsLineTemplate"))
@@ -416,7 +618,20 @@ local function RegisterSettings()
 
     SLASH_MINITWEAKER1 = "/minitweaker"
     SLASH_MINITWEAKER2 = "/mtw"
-    SlashCmdList.MINITWEAKER = ns.OpenSettings
+    -- /mtw vendor add and /mtw vendor remove add the target to the vendor list and take it off
+    -- again; /mtw log opens and closes the log window; anything else opens the options.
+    SlashCmdList.MINITWEAKER = function(message)
+        local command = message:lower():match("^%s*vendor%s+(%a+)%s*$")
+        if message:lower():match("^%s*log%s*$") then
+            ns.ToggleLogWindow()
+        elseif command == "add" then
+            ns.AddTargetVendor()
+        elseif command == "remove" then
+            ns.RemoveTargetVendor()
+        else
+            ns.OpenSettings()
+        end
+    end
 end
 
 local loader = CreateFrame("Frame")
@@ -428,6 +643,10 @@ loader:SetScript("OnEvent", function()
     ns.SetupMicroMenu()
     ns.SetupWorldMap()
     ns.SetupMerchant()
+    ns.SetupGossip()
+    ns.SetupTradeSkills()
+    ns.SetupChatQuestLinks()
+    ns.SetupQuestItems()
     ns.SetupWorldRefresh()
     ns.SetupDayCycle()
 

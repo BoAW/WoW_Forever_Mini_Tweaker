@@ -49,3 +49,10 @@ ns.ZONE_LEVELS = {
     ["Winterspring"] = { 55, 60 },
     ["Mount Hyjal"] = { 60 },
 }
+
+-- Zones whose level label lands off the land, as the map counts some sea to the zone:
+-- the label is moved down (or up, when below 0) by this many lines of text.
+ns.ZONE_LEVEL_NUDGES = {
+    ["Tirisfal Glades"] = 1,
+    ["Western Plaguelands"] = -1,
+}
