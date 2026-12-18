@@ -1,14 +1,31 @@
 local addonName, ns = ...
+local L = ns.L
 
 -- Shown at the top of the Mini Tweaker page itself.
-local DESCRIPTION = "Mini Tweaker makes small changes to the default interface. It can hide art you do not "
-    .. "need, show the bag slots as circles, mark the mobs you still need for a quest, sell junk without "
-    .. "asking, and show zone levels, dungeon entrances, boats and zeppelins on the world map. "
-    .. "Each page under Mini Tweaker in the list holds the options for one part of the screen."
+local DESCRIPTION = L["Mini Tweaker makes small changes to the default interface. It can hide art you do not need, show the bag slots as circles, mark the mobs you still need for a quest, sell junk without asking, and show zone levels, dungeon entrances, boats and zeppelins on the world map. Each page under Mini Tweaker in the list holds the options for one part of the screen."]
 
 -- Shown at the bottom of the Mini Tweaker page, newest version first.
 -- Each line must fit on one line of the page.
 local CHANGELOG = {
+    {
+        version = "0.6.0",
+        date = "18 December 2026",
+        changes = {
+            "Onyxia's Lair on the Dustwallow Marsh map.",
+            "Previous and next quest buttons in the world map's quest log.",
+            "German, French, Korean, Portuguese, Russian and Chinese texts.",
+            "Show on minimap and Select all in the Vendors window.",
+            "A vendor who walks a route gets one money bag and dots along the route.",
+            "The Vendors window is as tall as the small map window.",
+            "The Vendors and log windows come to the front when clicked.",
+            "The text size menus show the game's text size in points.",
+            "The Vendors windows fade while you move, as the world map does.",
+            "The items for the Dungeon Set 2 quest chain in the quest item tooltips.",
+            "Crafting reagents are no longer shown as quest items.",
+            "Quest markers no longer fail on some mobs in dungeons.",
+            "More vendors and items found in the game.",
+        },
+    },
     {
         version = "0.5.0",
         date = "7 December 2026",
@@ -99,16 +116,16 @@ local OPTIONS = {
     {
         key = "showMinimapButton",
         heading = "Minimap",
-        label = "Show minimap button",
-        tooltip = "Shows a button on the edge of the minimap that opens these options. Drag it to move it.",
+        label = L["Show minimap button"],
+        tooltip = L["Shows a button on the edge of the minimap that opens these options. Drag it to move it."],
         default = true,
         apply = ns.SetMinimapButtonShown,
     },
     {
         key = "hideMicroMenuArt",
         area = "Micro menu",
-        label = "Hide micro menu background",
-        tooltip = "Removes the background and border behind the micro menu buttons.",
+        label = L["Hide micro menu background"],
+        tooltip = L["Removes the background and border behind the micro menu buttons."],
         default = true,
         apply = function(value)
             ns.SetArtHidden(MicroMenu, "MicroMenu", "BackgroundArt", value)
@@ -118,8 +135,8 @@ local OPTIONS = {
     {
         key = "hideBagBarArt",
         area = "Bag bar",
-        label = "Hide bag bar background",
-        tooltip = "Removes the background behind the bag slots and the lines between them.",
+        label = L["Hide bag bar background"],
+        tooltip = L["Removes the background behind the bag slots and the lines between them."],
         default = true,
         apply = function(value)
             ns.SetArtHidden(BagsBar, "BagsBar", "BorderArt", value)
@@ -130,16 +147,16 @@ local OPTIONS = {
     {
         key = "roundBagSlots",
         area = "Bag bar",
-        label = "Round bag slots",
-        tooltip = "Shows the bag slots as circles with round rings instead of squares.",
+        label = L["Round bag slots"],
+        tooltip = L["Shows the bag slots as circles with round rings instead of squares."],
         default = true,
         apply = ns.SetBagSlotsRound,
     },
     {
         key = "hideMenuNotification",
         area = "Micro menu",
-        label = "Hide marker on the ? button",
-        tooltip = "Removes the small marker on the ? button that appears for new settings and unseen Edit Mode tips.",
+        label = L["Hide marker on the ? button"],
+        tooltip = L["Removes the small marker on the ? button that appears for new settings and unseen Edit Mode tips."],
         default = true,
         createPreview = ns.CreateMenuMarkerPreview,
         apply = ns.SetMenuNotificationHidden,
@@ -147,8 +164,8 @@ local OPTIONS = {
     {
         key = "hideShopNotification",
         area = "Micro menu",
-        label = "Hide marker on the shop button",
-        tooltip = "Removes the small marker on the shop button that appears when the shop has new products.",
+        label = L["Hide marker on the shop button"],
+        tooltip = L["Removes the small marker on the shop button that appears when the shop has new products."],
         default = true,
         createPreview = ns.CreateShopMarkerPreview,
         apply = ns.SetShopNotificationHidden,
@@ -156,8 +173,8 @@ local OPTIONS = {
     {
         key = "hideChatChannelButton",
         area = "Chat",
-        label = "Hide chat channel button",
-        tooltip = "Removes the flashing chat channel button beside the chat window.",
+        label = L["Hide chat channel button"],
+        tooltip = L["Removes the flashing chat channel button beside the chat window."],
         default = true,
         createPreview = ns.CreateChatChannelPreview,
         apply = ns.SetChatChannelButtonHidden,
@@ -168,41 +185,46 @@ local OPTIONS = {
         key = "threatShowNumeric",
         area = "Target frame",
         cvar = true,
-        label = "Show threat percentage",
-        tooltip = "Shows your threat on the target frame as a percentage while you are in combat with it.",
+        label = L["Show threat percentage"],
+        tooltip = L["Shows your threat on the target frame as a percentage while you are in combat with it."],
     },
     {
         key = "sellJunkWithoutConfirmation",
         area = "Merchant",
-        label = "Sell junk without asking",
-        tooltip = "Sells all junk items at once when you click Sell All Junk Items, without the Yes/No question.",
+        label = L["Sell junk without asking"],
+        tooltip = L["Sells all junk items at once when you click Sell All Junk Items, without the Yes/No question."],
         default = true,
         apply = ns.SetSellJunkWithoutConfirmation,
     },
     {
         key = "keepTradeSkillHeadersCollapsed",
         area = "Professions",
-        label = "Keep headers collapsed",
-        tooltip = "Headers you collapse in the profession window stay collapsed, also when the game "
-            .. "opens them again by itself and after a reload. Remembered for each profession.",
+        label = L["Keep headers collapsed"],
+        tooltip = L["Headers you collapse in the profession window stay collapsed, also when the game opens them again by itself and after a reload. Remembered for each profession."],
         default = true,
         apply = ns.SetKeepTradeSkillHeadersCollapsed,
     },
     {
         key = "showQuestForQuestItems",
         area = "Bags",
-        label = "Show quest for quest items",
-        tooltip = "Adds a line to the tooltip of quest items: the quest in your quest log the item is used for, "
-            .. "or Used for: Unknown when no quest in your log names it (not for items with a Use: effect).",
+        label = L["Show quest for quest items"],
+        tooltip = L["Adds a line to the tooltip of quest items: the quest in your quest log the item is used for, or Used for: Unknown when no quest in your log names it (not for items with a Use: effect)."],
         default = true,
         apply = ns.SetShowQuestForQuestItems,
     },
     {
+        key = "questNavButtons",
+        area = "Quest log",
+        label = L["Previous and next quest buttons"],
+        tooltip = L["Adds a < and a > button beside Back in the quest details of the quest log, to show the previous or the next quest in your log."],
+        default = true,
+        apply = ns.SetQuestNavButtons,
+    },
+    {
         key = "openBankDirectly",
         area = "NPC dialogue",
-        label = "Open the bank directly",
-        tooltip = "When you talk to a banker whose only option is the bank, the bank opens at once, "
-            .. "without the dialogue window first.",
+        label = L["Open the bank directly"],
+        tooltip = L["When you talk to a banker whose only option is the bank, the bank opens at once, without the dialogue window first."],
         showTooltipBelow = true,
         default = false,
         apply = ns.SetOpenBankDirectly,
@@ -210,10 +232,8 @@ local OPTIONS = {
     {
         key = "chooseOnlyOption",
         area = "NPC dialogue",
-        label = "Choose the only option",
-        tooltip = "When you talk to an NPC whose dialogue has only one option and no quests, that option "
-            .. "is chosen at once, without the dialogue window first. This applies to every NPC, "
-            .. "whatever the option does.",
+        label = L["Choose the only option"],
+        tooltip = L["When you talk to an NPC whose dialogue has only one option and no quests, that option is chosen at once, without the dialogue window first. This applies to every NPC, whatever the option does."],
         showTooltipBelow = true,
         default = false,
         apply = ns.SetChooseOnlyOption,
@@ -221,8 +241,8 @@ local OPTIONS = {
     {
         key = "questMobMarkers",
         area = "Nameplates",
-        label = "Mark quest mobs",
-        tooltip = "Shows a quest icon beside the nameplate of mobs you still need for one of your quests.",
+        label = L["Mark quest mobs"],
+        tooltip = L["Shows a quest icon beside the nameplate of mobs you still need for one of your quests."],
         default = true,
         apply = ns.SetQuestMobMarkers,
     },
@@ -230,8 +250,8 @@ local OPTIONS = {
         key = "zoneLevelsOnMap",
         area = "World map",
         maps = "continent",
-        label = "Show zone levels",
-        tooltip = "Shows the suggested levels in each zone on the continent map.",
+        label = L["Show zone levels"],
+        tooltip = L["Shows the suggested levels in each zone on the continent map."],
         default = true,
         apply = function()
             ns.UpdateZoneLevels()
@@ -241,8 +261,8 @@ local OPTIONS = {
         key = "dungeonEntrancesOnMap",
         area = "World map",
         maps = "zone",
-        label = "Show dungeon entrances",
-        tooltip = "Shows the dungeon entrances on the zone maps. Point at one to see the dungeon and its levels.",
+        label = L["Show dungeon entrances"],
+        tooltip = L["Shows the dungeon entrances on the zone maps. Point at one to see the dungeon and its levels."],
         default = true,
         apply = function()
             ns.UpdateDungeonEntrances()
@@ -252,8 +272,8 @@ local OPTIONS = {
         key = "transportsOnMap",
         area = "World map",
         maps = "zone",
-        label = "Show boats and zeppelins",
-        tooltip = "Shows the boat, ferry, zeppelin, skyship and tram stops on the zone maps. Point at one to see where it goes.",
+        label = L["Show boats and zeppelins"],
+        tooltip = L["Shows the boat, ferry, zeppelin, skyship and tram stops on the zone maps. Point at one to see where it goes."],
         default = true,
         apply = function()
             ns.UpdateTransports()
@@ -263,18 +283,16 @@ local OPTIONS = {
         key = "transportDetailsOnMap",
         area = "World map",
         maps = "zone",
-        label = "Show boat and zeppelin times and faction",
-        tooltip = "When you point at a boat, ferry, zeppelin, skyship or tram stop, shows how long each trip and a "
-            .. "whole round take, how long it waits at each stop, and who the route is for.",
+        label = L["Show boat and zeppelin times and faction"],
+        tooltip = L["When you point at a boat, ferry, zeppelin, skyship or tram stop, shows how long each trip and a whole round take, how long it waits at each stop, and who the route is for."],
         default = true,
     },
     {
         key = "transportRoutesOnMap",
         area = "World map",
         maps = "worldAndContinent",
-        label = "Show the routes as lines",
-        tooltip = "Shows the boat, ferry, zeppelin, skyship and tram routes as lines on the world map and the continent maps. "
-            .. "The Routes checkbox on the map turns them on and off too.",
+        label = L["Show the routes as lines"],
+        tooltip = L["Shows the boat, ferry, zeppelin, skyship and tram routes as lines on the world map and the continent maps. The Routes checkbox on the map turns them on and off too."],
         default = true,
         apply = function()
             ns.UpdateTransports()
@@ -285,8 +303,8 @@ local OPTIONS = {
         key = "allianceOnMap",
         area = "World map",
         maps = "faction",
-        label = "Show Alliance",
-        tooltip = "Shows the Alliance boat routes on the maps.",
+        label = L["Show Alliance"],
+        tooltip = L["Shows the Alliance boat routes on the maps."],
         default = true,
         apply = function()
             ns.UpdateTransports()
@@ -296,8 +314,8 @@ local OPTIONS = {
         key = "hordeOnMap",
         area = "World map",
         maps = "faction",
-        label = "Show Horde",
-        tooltip = "Shows the Horde zeppelin and skyship routes on the maps.",
+        label = L["Show Horde"],
+        tooltip = L["Shows the Horde zeppelin and skyship routes on the maps."],
         default = true,
         apply = function()
             ns.UpdateTransports()
@@ -307,8 +325,8 @@ local OPTIONS = {
         key = "bothFactionsOnMap",
         area = "World map",
         maps = "faction",
-        label = "Show Both",
-        tooltip = "Shows the boat and skyship routes for both factions on the maps.",
+        label = L["Show Both"],
+        tooltip = L["Shows the boat and skyship routes for both factions on the maps."],
         default = true,
         apply = function()
             ns.UpdateTransports()
@@ -321,10 +339,9 @@ local OPTIONS = {
         -- faction is known when the settings are made at login.
         getLabel = function()
             local otherName = UnitFactionGroup("player") == "Horde" and FACTION_ALLIANCE or FACTION_HORDE
-            return ("Show %s vendors"):format(otherName)
+            return L["Show %s vendors"]:format(otherName)
         end,
-        tooltip = "Also lists the vendors that only trade with the other faction in the Vendors window. "
-            .. "Names are green for your own faction, red for the other faction and yellow for both.",
+        tooltip = L["Also lists the vendors that only trade with the other faction in the Vendors window. Names are green for your own faction, red for the other faction and yellow for both."],
         default = false,
         apply = function()
             ns.UpdateVendorList()
@@ -333,10 +350,8 @@ local OPTIONS = {
     {
         key = "vendorsOnMinimap",
         area = "World map",
-        label = "Show selected vendors on the minimap",
-        tooltip = "Also shows the vendors you have selected in the Vendors window on the minimap. "
-            .. "Point at one to see what it sells. "
-            .. "The Vendors window has the same checkbox.",
+        label = L["Show selected vendors on the minimap"],
+        tooltip = L["Also shows the vendors you have selected in the Vendors window on the minimap. Point at one to see what it sells. The Vendors window has the same checkbox."],
         default = false,
         apply = function()
             ns.UpdateVendorList()
@@ -346,10 +361,8 @@ local OPTIONS = {
     {
         key = "vendorTextSize",
         area = "World map",
-        label = "Vendor list text size",
-        tooltip = "The size of the text in the Vendors window and in the window with a vendor's items. "
-            .. "The windows grow with the text. Standard is the game's own small text. "
-            .. "The Aa button in the Vendors window changes it too.",
+        label = L["Vendor list text size"],
+        tooltip = L["The size of the text in the Vendors window and in the window with a vendor's items. The windows grow with the text. The Aa button in the Vendors window changes it too."],
         default = "standard",
         choices = ns.TEXT_SIZES,
         apply = function()
@@ -360,10 +373,9 @@ local OPTIONS = {
         -- A button, not a checkbox: it keeps no value of its own.
         button = true,
         area = "World map",
-        label = "Reset map button position",
-        buttonText = "Reset",
-        tooltip = "Puts the Mini Tweaker button on the world map back in its normal place in the top right corner, "
-            .. "and the box with the Routes checkbox in the bottom left corner.",
+        label = L["Reset map button position"],
+        buttonText = L["Reset"],
+        tooltip = L["Puts the Mini Tweaker button on the world map back in its normal place in the top right corner, and the box with the Routes checkbox in the bottom left corner."],
         onClick = function()
             ns.ResetWorldMapButtonPosition()
         end,
@@ -371,9 +383,8 @@ local OPTIONS = {
     {
         key = "moveWorldRefreshBar",
         area = "World refresh",
-        label = "Move world refresh bar",
-        tooltip = "Lets you move the World refresh bar: hold down Shift and drag it with the left mouse button. "
-            .. "When this is off, the bar stays in its normal place.",
+        label = L["Move world refresh bar"],
+        tooltip = L["Lets you move the World refresh bar: hold down Shift and drag it with the left mouse button. When this is off, the bar stays in its normal place."],
         default = true,
         apply = ns.SetWorldRefreshMovable,
     },
@@ -381,9 +392,9 @@ local OPTIONS = {
         -- A button, not a checkbox: it keeps no value of its own.
         button = true,
         area = "World refresh",
-        label = "Reset position",
-        buttonText = "Reset",
-        tooltip = "Puts the World refresh bar back in its normal place.",
+        label = L["Reset position"],
+        buttonText = L["Reset"],
+        tooltip = L["Puts the World refresh bar back in its normal place."],
         onClick = function()
             ns.ResetWorldRefreshPosition()
         end,
@@ -391,39 +402,37 @@ local OPTIONS = {
     {
         key = "hideDayCycle",
         area = "Minimap",
-        label = "Hide day and night icon",
-        tooltip = "Removes the small day and night icon at the top of the minimap.",
+        label = L["Hide day and night icon"],
+        tooltip = L["Removes the small day and night icon at the top of the minimap."],
         default = false,
         apply = ns.SetDayCycleHidden,
     },
     {
         key = "moveDayCycle",
         area = "Minimap",
-        label = "Move day and night icon",
-        tooltip = "Lets you move the day and night icon: hold down Shift and drag it with the left mouse button. "
-            .. "When this is off, the icon stays in its normal place.",
+        label = L["Move day and night icon"],
+        tooltip = L["Lets you move the day and night icon: hold down Shift and drag it with the left mouse button. When this is off, the icon stays in its normal place."],
         default = true,
         apply = ns.SetDayCycleMovable,
     },
     {
         key = "dayCycleMoveMode",
         area = "Minimap",
-        label = "Day and night icon position",
-        tooltip = "Follow minimap: the icon moves around the edge of the minimap and follows it when the "
-            .. "minimap is moved.\nFree: the icon can be moved anywhere on the screen.",
+        label = L["Day and night icon position"],
+        tooltip = L["Follow minimap: the icon moves around the edge of the minimap and follows it when the minimap is moved.\nFree: the icon can be moved anywhere on the screen."],
         default = "edge",
         choices = {
-            { value = "edge", label = "Follow minimap" },
-            { value = "free", label = "Free" },
+            { value = "edge", label = L["Follow minimap"] },
+            { value = "free", label = L["Free"] },
         },
         apply = ns.SetDayCycleMoveMode,
     },
     {
         button = true,
         area = "Minimap",
-        label = "Reset position",
-        buttonText = "Reset",
-        tooltip = "Puts the day and night icon back in its normal place on the minimap.",
+        label = L["Reset position"],
+        buttonText = L["Reset"],
+        tooltip = L["Puts the day and night icon back in its normal place on the minimap."],
         onClick = function()
             ns.ResetDayCyclePosition()
         end,
@@ -460,7 +469,9 @@ local function GetAreas()
             table.insert(areas, option.area)
         end
     end
-    table.sort(areas)
+    table.sort(areas, function(a, b)
+        return L[a] < L[b]
+    end)
     return areas
 end
 
@@ -546,7 +557,7 @@ local function CreateAboutInitializer()
     for _, field in ipairs({ "Version", "Author" }) do
         local value = C_AddOns.GetAddOnMetadata(addonName, field)
         if value then
-            table.insert(lines, NORMAL_FONT_COLOR:WrapTextInColorCode(field .. ":") .. " " .. value)
+            table.insert(lines, NORMAL_FONT_COLOR:WrapTextInColorCode(L[field] .. ":") .. " " .. value)
         end
     end
 
@@ -566,16 +577,16 @@ local function RegisterSettings()
     for _, option in ipairs(OPTIONS) do
         if not option.area then
             if option.heading then
-                layout:AddInitializer(CreateSettingsListSectionHeaderInitializer(option.heading))
+                layout:AddInitializer(CreateSettingsListSectionHeaderInitializer(L[option.heading]))
             end
             AddOption(category, layout, option)
         end
     end
 
-    layout:AddInitializer(CreateSettingsListSectionHeaderInitializer("About"))
+    layout:AddInitializer(CreateSettingsListSectionHeaderInitializer(L["About"]))
     layout:AddInitializer(CreateAboutInitializer())
 
-    layout:AddInitializer(CreateSettingsListSectionHeaderInitializer("Changelog"))
+    layout:AddInitializer(CreateSettingsListSectionHeaderInitializer(L["Changelog"]))
     for _, entry in ipairs(CHANGELOG) do
         layout:AddInitializer(CreateTextInitializer(
             NORMAL_FONT_COLOR:WrapTextInColorCode(entry.date and (entry.version .. " - " .. entry.date) or entry.version),
@@ -590,7 +601,7 @@ local function RegisterSettings()
     local pagesByArea = {}
 
     for _, area in ipairs(GetAreas()) do
-        local subcategory, subLayout = Settings.RegisterVerticalLayoutSubcategory(category, area)
+        local subcategory, subLayout = Settings.RegisterVerticalLayoutSubcategory(category, L[area])
         pageAreas[subcategory] = area
         pagesByArea[area] = subcategory
         for _, option in ipairs(OPTIONS) do
@@ -638,6 +649,8 @@ local loader = CreateFrame("Frame")
 loader:RegisterEvent("PLAYER_LOGIN")
 loader:SetScript("OnEvent", function()
     MiniTweakerDB = MiniTweakerDB or {}
+    MiniTweakerDB.vendorTextSize = ns.NormalizeTextSize(MiniTweakerDB.vendorTextSize)
+    MiniTweakerDB.logTextSize = ns.NormalizeTextSize(MiniTweakerDB.logTextSize)
 
     ns.SetupBagBar()
     ns.SetupMicroMenu()
@@ -647,6 +660,7 @@ loader:SetScript("OnEvent", function()
     ns.SetupTradeSkills()
     ns.SetupChatQuestLinks()
     ns.SetupQuestItems()
+    ns.SetupQuestNav()
     ns.SetupWorldRefresh()
     ns.SetupDayCycle()
 

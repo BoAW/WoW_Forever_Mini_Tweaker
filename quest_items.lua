@@ -1,4 +1,5 @@
 local _, ns = ...
+local L = ns.L
 
 -- A line in the tooltip of quest items: the quest in the quest log the item belongs to,
 -- or else the quest from the addon's own list and whether it is done, or "Used for: Unknown";
@@ -12,12 +13,13 @@ local showQuestForQuestItems = false
 local questByItemName = {}
 
 local function IsQuestItem(itemID)
-    local classID = select(6, C_Item.GetItemInfoInstant(itemID))
-    if classID == QUEST_ITEM_CLASS then
-        return true
+    -- A crafting reagent (the game's "Crafting Reagent" line) is never a quest item here.
+    local bindType, _, _, isCraftingReagent = select(14, C_Item.GetItemInfo(itemID))
+    if isCraftingReagent then
+        return false
     end
-    local bindType = select(14, C_Item.GetItemInfo(itemID))
-    return bindType == QUEST_BIND_TYPE
+    local classID = select(6, C_Item.GetItemInfoInstant(itemID))
+    return classID == QUEST_ITEM_CLASS or bindType == QUEST_BIND_TYPE
 end
 
 local function Contains(text, name)
@@ -109,7 +111,7 @@ local function KnownQuestText(itemID)
     local known = ns.QUEST_ITEMS and ns.QUEST_ITEMS[itemID]
         or (MiniTweakerDB.questItemLog and MiniTweakerDB.questItemLog[itemID])
     if not known then
-        return "Unknown"
+        return L["Unknown"]
     end
     if known.usedFor then
         return known.usedFor
@@ -119,15 +121,15 @@ local function KnownQuestText(itemID)
         title = known.name
     end
     if known.leftOver then
-        return "Nothing (left over from " .. title .. ")"
+        return L["Nothing (left over from %s)"]:format(title)
     end
     if known.madeInto then
         return known.madeInto .. " (" .. title .. ")"
     end
     if IsQuestCompleted(known.quest) then
-        return title .. " (completed)"
+        return L["%s (completed)"]:format(title)
     end
-    return title .. " (not in quest log)"
+    return L["%s (not in quest log)"]:format(title)
 end
 
 -- True when the tooltip has the game's "This Item Begins a Quest" line.
@@ -168,21 +170,21 @@ local function OnItemTooltip(tooltip, data)
     end
     local quest = questByItemName[itemName]
     if quest then
-        tooltip:AddLine("Used for: " .. quest.title, NORMAL_FONT_COLOR:GetRGB())
+        tooltip:AddLine(L["Used for: %s"]:format(quest.title), NORMAL_FONT_COLOR:GetRGB())
     else
         local text = KnownQuestText(data.id)
         -- An item that begins a quest is used for that quest, and an item with a "Use:" effect
         -- is used by itself, so "Unknown" says nothing there.
-        if text ~= "Unknown" or not (BeginsQuest(tooltip) or HasUseEffect(data.id)) then
-            tooltip:AddLine("Used for: " .. text, NORMAL_FONT_COLOR:GetRGB())
+        if text ~= L["Unknown"] or not (BeginsQuest(tooltip) or HasUseEffect(data.id)) then
+            tooltip:AddLine(L["Used for: %s"]:format(text), NORMAL_FONT_COLOR:GetRGB())
         end
     end
     local known = ns.QUEST_ITEMS and ns.QUEST_ITEMS[data.id]
     if known and known.currencyAt then
-        tooltip:AddLine("Currency at: " .. known.currencyAt, NORMAL_FONT_COLOR:GetRGB())
+        tooltip:AddLine(L["Currency at: %s"]:format(known.currencyAt), NORMAL_FONT_COLOR:GetRGB())
     end
     if known and known.droppedBy then
-        tooltip:AddLine("Dropped by: " .. known.droppedBy, NORMAL_FONT_COLOR:GetRGB())
+        tooltip:AddLine(L["Dropped by: %s"]:format(known.droppedBy), NORMAL_FONT_COLOR:GetRGB())
     end
 end
 

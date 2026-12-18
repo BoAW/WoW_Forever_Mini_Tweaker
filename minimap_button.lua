@@ -1,4 +1,5 @@
 local _, ns = ...
+local L = ns.L
 
 -- A round button on the edge of the minimap that opens the options. It can be dragged
 -- along the edge; its place is kept as an angle around the minimap's centre.
@@ -22,8 +23,8 @@ end
 local function ShowTooltip(self)
     GameTooltip:SetOwner(self, "ANCHOR_LEFT")
     GameTooltip:AddLine("Mini Tweaker")
-    GameTooltip:AddLine("Click to open the options.", 1, 1, 1)
-    GameTooltip:AddLine("Drag to move the button around the minimap.", 1, 1, 1)
+    GameTooltip:AddLine(L["Click to open the options."], 1, 1, 1)
+    GameTooltip:AddLine(L["Drag to move the button around the minimap."], 1, 1, 1)
     GameTooltip:Show()
 end
 

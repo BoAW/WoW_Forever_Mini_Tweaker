@@ -1,6 +1,7 @@
 -- Shared helpers for the other files. Every file of the addon gets the same table as its
 -- second argument, so functions put in it here can be used there.
 local _, ns = ...
+local L = ns.L
 
 -- The addon's icon, on the minimap button and in the About section of the options.
 ns.ICON = "Interface\\Icons\\INV_Misc_Wrench_01"
@@ -87,6 +88,31 @@ function ns.SetTooltipOwner(frame)
     GameTooltip:SetOwner(frame, onRight and "ANCHOR_LEFT" or "ANCHOR_RIGHT")
 end
 
+-- While the player moves and the mouse is not over the frame, the whole frame fades
+-- (background, border and text), as the world map does.
+local MOVING_ALPHA = 0.5
+local FADE_SPEED = 4 -- alpha per second
+
+function ns.AddMovingFade(frame)
+    local alpha = 1
+    frame:HookScript("OnUpdate", function(self, elapsed)
+        local target = (IsPlayerMoving() and not self:IsMouseOver()) and MOVING_ALPHA or 1
+        if alpha == target then
+            return
+        end
+        if alpha < target then
+            alpha = math.min(target, alpha + FADE_SPEED * elapsed)
+        else
+            alpha = math.max(target, alpha - FADE_SPEED * elapsed)
+        end
+        self:SetAlpha(alpha)
+    end)
+    frame:HookScript("OnHide", function(self)
+        alpha = 1
+        self:SetAlpha(alpha)
+    end)
+end
+
 -- A window in the game's own style with a title bar and a close button, that can be dragged
 -- and is never placed outside the screen. Used by the vendor list and the log window.
 function ns.CreateStyledWindow(width)
@@ -105,6 +131,9 @@ function ns.CreateStyledWindow(width)
     end
     frame:SetWidth(width)
     frame:SetFrameStrata("HIGH")
+    -- Raised above the other windows in its layer when shown or clicked, so the contents of
+    -- windows that overlap never mix.
+    frame:SetToplevel(true)
     frame:Hide()
     frame:EnableMouse(true)
     -- Never placed outside the screen.
@@ -134,14 +163,25 @@ end
 
 -- The text sizes to choose from: the game's own small text, or a size in points as in the
 -- chat. Used by the Vendors window, the log window and the World map options page.
-ns.TEXT_SIZES = {
-    { value = "standard", label = "Standard" },
-    { value = "12", label = "12 pt" },
-    { value = "14", label = "14 pt" },
-    { value = "16", label = "16 pt" },
-    { value = "18", label = "18 pt" },
-    { value = "20", label = "20 pt" },
-}
+-- The game's small text is shown with its size in points, as the chat does, and a size the
+-- same as it is not offered twice; the sizes are in order, smallest first.
+local STANDARD_TEXT_SIZE = math.floor((select(2, GameFontNormalSmall:GetFont()) or 0) + 0.5)
+ns.TEXT_SIZES = { { value = "standard", label = STANDARD_TEXT_SIZE .. " pt", points = STANDARD_TEXT_SIZE } }
+for _, points in ipairs({ 12, 14, 16, 18, 20 }) do
+    if points ~= STANDARD_TEXT_SIZE then
+        table.insert(ns.TEXT_SIZES, { value = tostring(points), label = points .. " pt", points = points })
+    end
+end
+table.sort(ns.TEXT_SIZES, function(a, b) return a.points < b.points end)
+
+-- A kept size in points the same as the game's small text, chosen before it was left out,
+-- counts as the small text.
+function ns.NormalizeTextSize(value)
+    if tonumber(value) == STANDARD_TEXT_SIZE then
+        return "standard"
+    end
+    return value
+end
 
 -- The scale that gives a window's text the chosen size; its buttons, rows and width follow
 -- the text.
@@ -166,7 +206,7 @@ function ns.CreateTextSizeButton(window, description, getValue, setValue)
     button:SetText("Aa")
     button:SetScript("OnClick", function(self)
         MenuUtil.CreateContextMenu(self, function(_, root)
-            root:CreateTitle("Text size")
+            root:CreateTitle(L["Text size"])
             for _, size in ipairs(ns.TEXT_SIZES) do
                 root:CreateRadio(size.label, function()
                     return (getValue() or "standard") == size.value
@@ -178,7 +218,7 @@ function ns.CreateTextSizeButton(window, description, getValue, setValue)
     end)
     button:SetScript("OnEnter", function(self)
         ns.SetTooltipOwner(self)
-        GameTooltip:SetText("Text size")
+        GameTooltip:SetText(L["Text size"])
         GameTooltip:AddLine(description, 1, 1, 1, true)
         GameTooltip:Show()
     end)

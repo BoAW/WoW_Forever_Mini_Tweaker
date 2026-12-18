@@ -1,10 +1,26 @@
 ## Interface: 16001
-## Version: 0.5.0
+## Version: 0.6.0
 ## Title: Mini Tweaker
 ## Author: Féone Hunt - EU - PVE
 ## Notes: Small tweaks to the default UI: micro menu, bag bar, chat, target frame, nameplates, merchant, minimap and world map. Options: /minitweaker or /mtw
+## Notes-deDE: Kleine Anpassungen der Standardoberfläche: Mikromenü, Taschenleiste, Chat, Zielfenster, Namensplaketten, Händler, Minimap und Weltkarte. Optionen: /minitweaker oder /mtw
+## Notes-frFR: Petites retouches de l'interface par défaut : micro-menu, barre des sacs, discussion, cadre de la cible, barres de nom, marchand, minicarte et carte du monde. Options : /minitweaker ou /mtw
+## Notes-koKR: 기본 인터페이스를 조금씩 손봅니다: 마이크로 메뉴, 가방 바, 대화, 대상 창, 이름표, 상인, 미니맵, 세계 지도. 설정: /minitweaker 또는 /mtw
+## Notes-ptBR: Pequenos ajustes na interface padrão: micromenu, barra de bolsas, bate-papo, quadro do alvo, placas de nome, mercador, minimapa e mapa-múndi. Opções: /minitweaker ou /mtw
+## Notes-ruRU: Небольшие улучшения стандартного интерфейса: микроменю, панель сумок, чат, рамка цели, индикаторы, торговец, мини-карта и карта мира. Настройки: /minitweaker или /mtw
+## Notes-zhCN: 对默认界面的小调整：微型菜单、背包栏、聊天、目标框体、姓名板、商人、小地图和世界地图。选项：/minitweaker或/mtw
+## Notes-zhTW: 對預設介面的小調整：微型選單、背包列、聊天、目標框架、名條、商人、小地圖和世界地圖。選項：/minitweaker或/mtw
 ## SavedVariables: MiniTweakerDB
 
+locales\locales.lua
+locales\deDE.lua
+locales\frFR.lua
+locales\koKR.lua
+locales\ptBR.lua
+locales\ruRU.lua
+locales\zhCN.lua
+locales\zhTW.lua
+zone_names.lua
 map_button.lua
 map_toggles.lua
 core.lua
@@ -29,6 +45,7 @@ merchant.lua
 gossip.lua
 trade_skills.lua
 quest_items.lua
+quest_nav.lua
 world_refresh.lua
 action_blocked.lua
 log.lua

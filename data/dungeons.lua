@@ -105,6 +105,8 @@ ns.DUNGEON_ENTRANCES = {
     },
     ["Dustwallow Marsh"] = {
         { name = "Alcaz Prison", x = 0.755, y = 0.137, levels = { 48, 53 } },
+        -- Raid; the place of its marker on the map, as the guides give it (the cave mouth is at 52.9, 78.2).
+        { name = "Onyxia's Lair", x = 0.523, y = 0.761, levels = { 60, 60 } },
     },
     ["Azshara"] = {
         { name = "Blackmaw Hold", x = 0.349, y = 0.238, levels = { 55, 60 } },

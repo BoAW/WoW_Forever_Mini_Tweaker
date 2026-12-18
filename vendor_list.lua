@@ -1,4 +1,5 @@
 local _, ns = ...
+local L = ns.L
 
 -- A list of the vendors in the zone the world map shows, from data/vendors.lua, in a window
 -- beside the map. A selector at the top picks a kind of vendor by its title. Pointing at a
@@ -18,18 +19,22 @@ local WINDOW_MAX_HEIGHT = 444
 local ROW_HEIGHT = 30
 local PADDING = 12
 -- The title bar, and the selector, the search field, Show Horde or Alliance vendors with
--- Select all beside it, and Show on minimap below them.
+-- Show on minimap beside it, and Select all below them.
 local HEADER_HEIGHT = 124
--- Where Select all starts, to the right of Show Horde or Alliance vendors on the same line.
-local SELECT_ALL_OFFSET_X = 200
+-- Where Show on minimap starts, to the right of Show Horde or Alliance vendors on the same line.
+local SHOW_ON_MINIMAP_OFFSET_X = 200
 -- At most this many items in a vendor's tooltip.
 local TOOLTIP_MAX_ITEMS = 25
 -- A search starts at this many letters.
 local SEARCH_MIN_LENGTH = 2
 -- Room kept free above the window inside the map, for the round map button.
 local INSIDE_OFFSET_Y = -44
-local ALL_KINDS = "All vendors"
+local ALL_KINDS = L["All vendors"]
 local PIN_ICON = "Interface\\GossipFrame\\VendorGossipIcon"
+-- The money bag's size, as in templates.xml, and the dots of a walking vendor's route.
+local PIN_SIZE = 20
+local ROUTE_DOT_SIZE = 5
+local ROUTE_DOT_COLOR = { 1, 0.82, 0 }
 
 -- Each zone map's vendors, sorted by name, and every vendor by its NPC ID. Built once from
 -- the list; vendors learned in the game are added as they come.
@@ -87,6 +92,69 @@ local function IndexVendor(vendor)
     end
 end
 
+-- A vendor who walks a fixed route has many places in the list, close together in one chain
+-- (the places it was seen at along the way). Such a chain gets one money bag, at its place
+-- nearest the middle of the chain, and the other places are shown as small dots for the route.
+-- Places further apart than ROUTE_LINK_YARDS are not in the same chain, and a chain needs
+-- ROUTE_MIN_PLACES places to count as a route.
+local ROUTE_LINK_YARDS = 20
+local ROUTE_MIN_PLACES = 10
+-- Per vendor: the places that are route dots (true) and the ones with a bag (false).
+local routeDots = setmetatable({}, { __mode = "k" })
+
+local function GetRouteDots(vendor)
+    local dots = routeDots[vendor]
+    if dots then
+        return dots
+    end
+    dots = {}
+    routeDots[vendor] = dots
+    local spawns = vendor.spawns
+    if #spawns < ROUTE_MIN_PLACES then
+        return dots
+    end
+    local linkSquared = ROUTE_LINK_YARDS * ROUTE_LINK_YARDS
+    local chainOf = {}
+    for _, first in ipairs(spawns) do
+        if first.wx and not chainOf[first] then
+            -- Gathers every place linked to this one on the same map.
+            local chain, index = { first }, 1
+            chainOf[first] = chain
+            while index <= #chain do
+                local current = chain[index]
+                for _, other in ipairs(spawns) do
+                    if other.wx and not chainOf[other] and other.mapID == current.mapID then
+                        local dx, dy = other.wx - current.wx, other.wy - current.wy
+                        if dx * dx + dy * dy <= linkSquared then
+                            chainOf[other] = chain
+                            table.insert(chain, other)
+                        end
+                    end
+                end
+                index = index + 1
+            end
+            if #chain >= ROUTE_MIN_PLACES then
+                local middleX, middleY = 0, 0
+                for _, spawn in ipairs(chain) do
+                    middleX, middleY = middleX + spawn.wx, middleY + spawn.wy
+                end
+                middleX, middleY = middleX / #chain, middleY / #chain
+                local bag, bagDistance
+                for _, spawn in ipairs(chain) do
+                    local dx, dy = spawn.wx - middleX, spawn.wy - middleY
+                    local distance = dx * dx + dy * dy
+                    if not bag or distance < bagDistance then
+                        bag, bagDistance = spawn, distance
+                    end
+                    dots[spawn] = true
+                end
+                dots[bag] = false
+            end
+        end
+    end
+    return dots
+end
+
 for _, vendor in ipairs(ns.VENDORS) do
     IndexVendor(vendor)
 end
@@ -137,14 +205,34 @@ local function GetItem(itemID)
     return ITEMS[itemID] or scanned and scanned[itemID]
 end
 
--- Item names in lower case for the search, made when first needed.
+-- The item's name in the game's own language when the game knows the item, otherwise the
+-- English name from the list. On a client in another language the game is asked to load the
+-- item, so its own name is there the next time.
+local IS_ENGLISH_CLIENT = GetLocale() == "enUS" or GetLocale() == "enGB"
+local GetGameItemName = C_Item and C_Item.GetItemNameByID or GetItemInfo
+local function GetItemName(itemID)
+    local name = GetGameItemName and GetGameItemName(itemID)
+    if name then
+        return name, true
+    end
+    if not IS_ENGLISH_CLIENT and C_Item and C_Item.RequestLoadItemDataByID then
+        C_Item.RequestLoadItemDataByID(itemID)
+    end
+    local item = GetItem(itemID)
+    return item and item[1], false
+end
+
+-- Item names in lower case for the search, made when first needed. A name the game did not
+-- know yet is not kept on a client in another language, so the game's name replaces it later.
 local itemSearchNames = {}
 local function GetSearchName(itemID)
     local name = itemSearchNames[itemID]
     if not name then
-        local item = GetItem(itemID)
-        name = item and item[1]:lower() or ""
-        itemSearchNames[itemID] = name
+        local itemName, fromGame = GetItemName(itemID)
+        name = itemName and itemName:lower() or ""
+        if fromGame or IS_ENGLISH_CLIENT then
+            itemSearchNames[itemID] = name
+        end
     end
     return name
 end
@@ -295,8 +383,9 @@ local function ColorItemName(itemID)
     if not item then
         return "?"
     end
+    local name = GetItemName(itemID) or item[1]
     local color = ITEM_QUALITY_COLORS and ITEM_QUALITY_COLORS[item[2] or 1]
-    return color and color.hex and (color.hex .. item[1] .. "|r") or item[1]
+    return color and color.hex and (color.hex .. name .. "|r") or name
 end
 
 -- A price in gold, silver and copper with the coin icons; under C_CurrencyInfo in some game
@@ -322,7 +411,7 @@ local function AddVendorTooltip(vendor, zone)
     end
     local items = GetSortedVendorItems(vendor.id)
     if not items then
-        GameTooltip:AddLine("What this vendor sells is not known yet. Open the vendor to add it.", 0.85, 0.85, 0.85, true)
+        GameTooltip:AddLine(L["What this vendor sells is not known yet. Open the vendor to add it."], 0.85, 0.85, 0.85, true)
         return
     end
     local ordered = items
@@ -341,12 +430,12 @@ local function AddVendorTooltip(vendor, zone)
     GameTooltip:AddLine(" ")
     for index, entry in ipairs(ordered) do
         if index > TOOLTIP_MAX_ITEMS then
-            GameTooltip:AddLine(("... and %d more"):format(#ordered - TOOLTIP_MAX_ITEMS), 0.85, 0.85, 0.85)
+            GameTooltip:AddLine(L["... and %d more"]:format(#ordered - TOOLTIP_MAX_ITEMS), 0.85, 0.85, 0.85)
             break
         end
         local name = ColorItemName(entry[1])
         if entry[3] then
-            name = name .. " |cffd9d9d9(limited, comes back)|r"
+            name = name .. " |cffd9d9d9" .. L["(limited, comes back)"] .. "|r"
         end
         local price = entry[2] and entry[2] > 0 and FormatPrice(entry[2]) or ""
         GameTooltip:AddDoubleLine(name, price, 1, 1, 1, 1, 1, 1)
@@ -365,6 +454,14 @@ end
 function MiniTweakerVendorPinMixin:OnAcquired(spot)
     self.vendor = spot.vendor
     self:SetPosition(spot.x, spot.y)
+    -- A dot on a walking vendor's route, or the money bag.
+    if spot.dot then
+        self:SetSize(ROUTE_DOT_SIZE, ROUTE_DOT_SIZE)
+        self.Texture:SetColorTexture(ROUTE_DOT_COLOR[1], ROUTE_DOT_COLOR[2], ROUTE_DOT_COLOR[3], 1)
+    else
+        self:SetSize(PIN_SIZE, PIN_SIZE)
+        self.Texture:SetTexture(PIN_ICON)
+    end
     -- While a vendor in the list is pointed at, the other vendors' pins are dimmed, so its
     -- own pin stands out.
     self:SetAlpha(hoveredVendor and hoveredVendor ~= spot.vendor and 0.35 or 1)
@@ -412,11 +509,13 @@ local function SetupPins()
             shown[hoveredVendor] = true
         end
         for vendor in pairs(shown) do
+            local dots = GetRouteDots(vendor)
             for _, spawn in ipairs(vendor.spawns) do
                 -- Placed here too, in case the maps were not ready when the list was read.
                 PlaceOnMap(spawn)
                 if spawn.mapID == mapID and spawn.x then
-                    self:GetMap():AcquirePin("MiniTweakerVendorPinTemplate", { vendor = vendor, x = spawn.x, y = spawn.y })
+                    self:GetMap():AcquirePin("MiniTweakerVendorPinTemplate",
+                        { vendor = vendor, x = spawn.x, y = spawn.y, dot = dots[spawn] })
                 end
             end
         end
@@ -474,8 +573,10 @@ local function GatherMinimapPlaces()
     for id in pairs(MiniTweakerDB.pinnedVendors or {}) do
         local vendor = vendorsByID[id]
         if vendor then
+            -- A walking vendor's route dots are left out; its money bag is shown.
+            local dots = GetRouteDots(vendor)
             for _, spawn in ipairs(vendor.spawns) do
-                local place = GetWorldPlace(spawn)
+                local place = not dots[spawn] and GetWorldPlace(spawn)
                 if place then
                     table.insert(minimapPlaces, { vendor, place[1], place[2], place[3] })
                 end
@@ -635,6 +736,7 @@ end
 local function CreateStyledWindow(width)
     local frame = ns.CreateStyledWindow(width)
     frame:SetScale(GetTextScale())
+    ns.AddMovingFade(frame)
     return frame
 end
 
@@ -676,7 +778,7 @@ local function GetItemRow(index)
         SetTooltipOwner(self)
         GameTooltip:SetItemByID(self.itemID)
         if self.limited then
-            GameTooltip:AddLine("The vendor has only a few; they come back later.", 0.85, 0.85, 0.85, true)
+            GameTooltip:AddLine(L["The vendor has only a few; they come back later."], 0.85, 0.85, 0.85, true)
         end
         GameTooltip:Show()
     end)
@@ -711,7 +813,7 @@ local function CreateItemWindow()
     empty:SetPoint("RIGHT", -PADDING - 24, 0)
     empty:SetJustifyH("LEFT")
     empty:SetTextColor(0.85, 0.85, 0.85)
-    empty:SetText("What this vendor sells is not known yet. Open the vendor to add it.")
+    empty:SetText(L["What this vendor sells is not known yet. Open the vendor to add it."])
     itemWindow.empty = empty
 end
 
@@ -763,7 +865,7 @@ local function ToggleVendorItems(vendor)
         row.icon:SetTexture(GetItemIconTexture(entry[1]))
         local name = ColorItemName(entry[1])
         if entry[3] then
-            name = name .. " |cffd9d9d9(limited, comes back)|r"
+            name = name .. " |cffd9d9d9" .. L["(limited, comes back)"] .. "|r"
         end
         row.name:SetText(name)
         row.price:SetText(entry[2] and entry[2] > 0 and FormatPrice(entry[2]) or "")
@@ -806,13 +908,13 @@ local function GetRow(index)
     local itemsButton = CreateFrame("Button", nil, row, "UIPanelButtonTemplate")
     itemsButton:SetSize(52, 20)
     itemsButton:SetPoint("RIGHT", -2, 0)
-    itemsButton:SetText("Items")
+    itemsButton:SetText(L["Items"])
     itemsButton:SetScript("OnClick", function()
         ToggleVendorItems(row.vendor)
     end)
     itemsButton:SetScript("OnEnter", function(self)
         SetTooltipOwner(self)
-        GameTooltip:AddLine("Show what this vendor sells", 1, 1, 1)
+        GameTooltip:AddLine(L["Show what this vendor sells"], 1, 1, 1)
         GameTooltip:Show()
     end)
     itemsButton:SetScript("OnLeave", function()
@@ -862,6 +964,9 @@ local function GetRow(index)
     return row
 end
 
+-- The small map window's height on the screen, measured when the map is not maximised.
+local smallMapHeight
+
 -- Where the window was moved to, or until it is moved: beside the map window when there is
 -- room on the screen to its right, otherwise inside the
 -- map along its right edge, below the round map button. The window is not part of the map,
@@ -869,10 +974,18 @@ end
 local function PlaceWindow()
     local container = WorldMapFrame.ScrollContainer
     local toWindow = container:GetEffectiveScale() / window:GetEffectiveScale()
-    -- As tall as the whole map window beside the map and where it was moved to; inside the
-    -- map it is kept lower, so it covers less of the map.
-    local mapWindowHeight = WorldMapFrame:GetHeight() * WorldMapFrame:GetEffectiveScale() / window:GetEffectiveScale()
-    window:SetHeight(mapWindowHeight)
+    -- As tall as the small map window beside the map and where it was moved to, also when the
+    -- map is maximised; inside the map it is kept lower, so it covers less of the map.
+    local maximized = WorldMapFrame.IsMaximized and WorldMapFrame:IsMaximized()
+    if not maximized then
+        smallMapHeight = WorldMapFrame:GetHeight() * WorldMapFrame:GetEffectiveScale()
+    end
+    if smallMapHeight then
+        window:SetHeight(smallMapHeight / window:GetEffectiveScale())
+    else
+        -- Maximised since login, so the small map has not been measured yet.
+        window:SetHeight(WINDOW_MAX_HEIGHT / window:GetScale())
+    end
     window:ClearAllPoints()
     -- Where it was moved to, when it has been moved.
     local place = MiniTweakerDB.vendorListPlace
@@ -945,7 +1058,7 @@ local function UpdateList()
     window.onMinimap:SetChecked(MiniTweakerDB.vendorsOnMinimap and true or false)
     -- Named after the other faction, as Show Horde vendors for an Alliance player.
     local otherName = UnitFactionGroup("player") == "Horde" and FACTION_ALLIANCE or FACTION_HORDE
-    SetCheckboxLabel(window.otherFaction, ("Show %s vendors"):format(otherName))
+    SetCheckboxLabel(window.otherFaction, L["Show %s vendors"]:format(otherName))
     window.selector.Text:SetText(selectedKind)
 
     local count = 0
@@ -983,7 +1096,7 @@ local function UpdateList()
     window.selectAll:SetChecked(#listed > 0 and allPinned)
     window.selectAll:SetEnabled(#listed > 0)
     window.content:SetHeight(math.max(count * ROW_HEIGHT, 1))
-    window.empty:SetText(searchText == "" and "No vendors in this zone." or "No vendors or items by that name.")
+    window.empty:SetText(searchText == "" and L["No vendors in this zone."] or L["No vendors or items by that name."])
     window.empty:SetShown(count == 0)
     -- Back to the top only when the list shows something else, not after a click.
     local key = (searchText == "" and tostring(mapID) or searchText) .. "|" .. selectedKind
@@ -1032,10 +1145,10 @@ end
 
 local function CreateWindow()
     window = CreateStyledWindow(WINDOW_WIDTH)
-    SetWindowTitle(window, "Vendors")
+    SetWindowTitle(window, L["Vendors"])
     -- Aa at the left of the title bar opens a menu with the text sizes, the same choice as on
     -- the World map options page.
-    ns.CreateTextSizeButton(window, "Choose the size of the text in the Vendors window.", function()
+    ns.CreateTextSizeButton(window, L["Choose the size of the text in the Vendors window."], function()
         return MiniTweakerDB.vendorTextSize
     end, function(value)
         ns.SetOption("vendorTextSize", value)
@@ -1095,7 +1208,7 @@ local function CreateWindow()
     search:SetPoint("RIGHT", window, "RIGHT", -PADDING, 0)
     search:SetAutoFocus(false)
     if search.Instructions then
-        search.Instructions:SetText("Search for an item or vendor")
+        search.Instructions:SetText(L["Search for an item or vendor"])
     end
     search:HookScript("OnTextChanged", function(self)
         local text = strtrim(self:GetText() or ""):lower()
@@ -1117,22 +1230,22 @@ local function CreateWindow()
     window.otherFaction = CreateHeaderCheckbox(selector, -26, function(checked)
         ns.SetOption("vendorsOtherFaction", checked)
     end)
-    -- Show on minimap: the selected vendors on the minimap too, the same choice as on the World
-    -- map options page.
-    window.onMinimap = CreateHeaderCheckbox(selector, -50, function(checked)
+    -- Show on minimap, on the same line as Show Horde or Alliance vendors: the selected vendors
+    -- on the minimap too, the same choice as on the World map options page.
+    window.onMinimap = CreateHeaderCheckbox(selector, -26, function(checked)
         ns.SetOption("vendorsOnMinimap", checked)
-    end)
-    SetCheckboxLabel(window.onMinimap, "Show on minimap")
-    -- Select all, on the same line as Show Horde or Alliance vendors: keeps the spots of all
-    -- the vendors in the list on the map, or none of them.
-    window.selectAll = CreateHeaderCheckbox(selector, -26, function(checked)
+    end, SHOW_ON_MINIMAP_OFFSET_X)
+    SetCheckboxLabel(window.onMinimap, L["Show on minimap"])
+    -- Select all, below them: keeps the spots of all the vendors in the list on the map, or
+    -- none of them.
+    window.selectAll = CreateHeaderCheckbox(selector, -50, function(checked)
         for _, vendor in ipairs(window.listedVendors or {}) do
             SetPinned(vendor, checked)
         end
         UpdateList()
         RefreshPins()
-    end, SELECT_ALL_OFFSET_X)
-    SetCheckboxLabel(window.selectAll, "Select all")
+    end)
+    SetCheckboxLabel(window.selectAll, L["Select all"])
 
     -- Shift and click on an item, in the bags, a vendor's list or the chat, puts its name in
     -- the search field while the field has the cursor, as in the auction house. The game
@@ -1192,7 +1305,7 @@ local function CreateWindow()
     empty:SetPoint("RIGHT", -PADDING - 24, 0)
     empty:SetJustifyH("LEFT")
     empty:SetTextColor(0.85, 0.85, 0.85)
-    empty:SetText("No vendors in this zone.")
+    empty:SetText(L["No vendors in this zone."])
     window.empty = empty
 end
 
@@ -1201,11 +1314,21 @@ end
 -- MiniTweakerDB.learnedVendors by NPC ID, in the same form as the list, with the place
 -- where the player stood, as the game gives no position for an NPC.
 
--- The NPC ID in a creature's GUID, or nil when the unit is not a creature.
+-- True when the game hides the value from addons (a secret value, such as an NPC's GUID in
+-- some places); it cannot be read then.
+local function IsSecret(value)
+    return issecretvalue ~= nil and issecretvalue(value)
+end
+
+-- The NPC ID in a creature's GUID, or nil when the unit is not a creature. The second value
+-- is true when the game hides the GUID from addons.
 local function GetNpcID(unit)
     local guid = UnitGUID(unit)
     if not guid then
         return nil
+    end
+    if IsSecret(guid) then
+        return nil, true
     end
     local unitType, _, _, _, _, id = strsplit("-", guid)
     if unitType ~= "Creature" then
@@ -1226,7 +1349,7 @@ local function GetNpcTitle(unit)
     local line = _G["MiniTweakerVendorScanTooltipTextLeft2"]
     local text = line and line:GetText()
     scanTooltip:Hide()
-    if not text or text:find("^" .. LEVEL) then
+    if not text or IsSecret(text) or text:find("^" .. LEVEL) then
         return nil
     end
     return (text:gsub("^<(.*)>$", "%1"))
@@ -1234,7 +1357,10 @@ end
 
 -- Learns a unit as a vendor where the player stands. Returns what happened, for the message.
 local function LearnVendor(unit)
-    local id = GetNpcID(unit)
+    local id, hidden = GetNpcID(unit)
+    if hidden or IsSecret(UnitName(unit)) then
+        return "hidden"
+    end
     if not id then
         return "not an NPC"
     end
@@ -1284,25 +1410,27 @@ local function LearnVendor(unit)
 end
 
 local function PrintLearned(vendor)
-    print(("Mini Tweaker: %s%s added to the vendor list."):format(vendor.name,
+    print(L["Mini Tweaker: %s%s added to the vendor list."]:format(vendor.name,
         vendor.title and (" <" .. vendor.title .. ">") or ""))
 end
 
 -- /mtw vendor add: adds the target as a vendor where the player stands.
 function ns.AddTargetVendor()
     if not UnitExists("target") then
-        print("Mini Tweaker: target the vendor first, then type /mtw vendor add.")
+        print(L["Mini Tweaker: target the vendor first, then type /mtw vendor add."])
         return
     end
     local result, vendor = LearnVendor("target")
     if result == "learned" then
         PrintLearned(vendor)
     elseif result == "known" then
-        print(("Mini Tweaker: %s is already on the vendor list."):format(UnitName("target")))
+        print(L["Mini Tweaker: %s is already on the vendor list."]:format(UnitName("target")))
     elseif result == "not an NPC" then
-        print("Mini Tweaker: the target is not an NPC.")
+        print(L["Mini Tweaker: the target is not an NPC."])
+    elseif result == "hidden" then
+        print(L["Mini Tweaker: the game hides this NPC from addons here, so it cannot be added."])
     else
-        print("Mini Tweaker: vendors cannot be added here, as this place has no map.")
+        print(L["Mini Tweaker: vendors cannot be added here, as this place has no map."])
     end
 end
 
@@ -1327,14 +1455,18 @@ end
 -- data/vendors.lua keep the places the list gives them.
 function ns.RemoveTargetVendor()
     if not UnitExists("target") then
-        print("Mini Tweaker: target the vendor first, then type /mtw vendor remove.")
+        print(L["Mini Tweaker: target the vendor first, then type /mtw vendor remove."])
         return
     end
-    local id = GetNpcID("target")
+    local id, hidden = GetNpcID("target")
+    if hidden or IsSecret(UnitName("target")) then
+        print(L["Mini Tweaker: the game hides this NPC from addons here, so it cannot be removed."])
+        return
+    end
     local learned = MiniTweakerDB.learnedVendors or {}
     local saved = id and learned[id]
     if not saved then
-        print(("Mini Tweaker: %s has not been added to the vendor list, so there is nothing to remove."):format(
+        print(L["Mini Tweaker: %s has not been added to the vendor list, so there is nothing to remove."]:format(
             UnitName("target")))
         return
     end
@@ -1362,7 +1494,7 @@ function ns.RemoveTargetVendor()
     learned[id] = nil
     SetPinned(vendor, false)
     ns.UpdateVendorList()
-    print(("Mini Tweaker: %s removed from the vendor list."):format(saved.name))
+    print(L["Mini Tweaker: %s removed from the vendor list."]:format(saved.name))
 end
 
 -- What the open vendor sells, read from the vendor's own list of items and kept in

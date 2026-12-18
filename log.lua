@@ -1,4 +1,5 @@
 local _, ns = ...
+local L = ns.L
 
 -- A log window, opened with /mtw log: what is printed in the chat, for example by a /run line,
 -- is also written in the window while it is open, as text that can be selected and copied.
@@ -48,13 +49,13 @@ local codeEnvironment = setmetatable({ print = AddLine }, { __index = _G, __newi
 local function RunCode(code)
     local func, loadError = loadstring(code, "Mini Tweaker log")
     if not func then
-        AddLine("Error: " .. tostring(loadError))
+        AddLine(L["Error: "] .. tostring(loadError))
         return
     end
     setfenv(func, codeEnvironment)
     local ok, runError = pcall(func)
     if not ok then
-        AddLine("Error: " .. tostring(runError))
+        AddLine(L["Error: "] .. tostring(runError))
     end
 end
 
@@ -70,13 +71,13 @@ local function CreateWindow()
     window = ns.CreateStyledWindow(WINDOW_WIDTH)
     window:SetHeight(WINDOW_HEIGHT)
     window:SetPoint("CENTER")
-    ns.SetWindowTitle(window, "Mini Tweaker log")
+    ns.SetWindowTitle(window, L["Mini Tweaker log"])
     -- Above the addon's other windows (the Vendors window and a vendor's items), so none of
     -- them covers it.
     window:SetFrameStrata("FULLSCREEN_DIALOG")
     -- The text size, chosen with Aa at the left of the title bar; the whole window follows it.
     window:SetScale(ns.GetTextScale(MiniTweakerDB.logTextSize))
-    ns.CreateTextSizeButton(window, "Choose the size of the text in the log window.", function()
+    ns.CreateTextSizeButton(window, L["Choose the size of the text in the log window."], function()
         return MiniTweakerDB.logTextSize
     end, function(value)
         MiniTweakerDB.logTextSize = value
@@ -90,16 +91,15 @@ local function CreateWindow()
     hint:SetPoint("RIGHT", -PADDING, 0)
     hint:SetJustifyH("LEFT")
     hint:SetTextColor(0.85, 0.85, 0.85)
-    hint:SetText("What is printed in the chat is shown here while the window is open. Code run "
-        .. "from the field below, written as after /run, prints only here.")
+    hint:SetText(L["What is printed in the chat is shown here while the window is open. Code run from the field below, written as after /run, prints only here."])
 
-    local selectAll = CreateButton("Select all", function()
+    local selectAll = CreateButton(L["Select all"], function()
         editBox:SetFocus()
         editBox:HighlightText()
     end)
     selectAll:SetPoint("BOTTOMLEFT", PADDING, PADDING)
 
-    local clear = CreateButton("Clear", function()
+    local clear = CreateButton(L["Clear"], function()
         SetLogText("")
     end)
     clear:SetPoint("LEFT", selectAll, "RIGHT", 6, 0)
@@ -109,7 +109,7 @@ local function CreateWindow()
     closeAfterCopy:SetPoint("LEFT", clear, "RIGHT", 12, 0)
     closeAfterCopy.label = closeAfterCopy:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
     closeAfterCopy.label:SetPoint("LEFT", closeAfterCopy, "RIGHT", 2, 0)
-    closeAfterCopy.label:SetText("Close after copying")
+    closeAfterCopy.label:SetText(L["Close after copying"])
     closeAfterCopy:SetHitRectInsets(0, -closeAfterCopy.label:GetStringWidth() - 4, 0, 0)
     closeAfterCopy:SetChecked(MiniTweakerDB.logCloseAfterCopy and true or false)
     closeAfterCopy:SetScript("OnClick", function(self)
@@ -118,7 +118,7 @@ local function CreateWindow()
 
     -- The code field and its Run button, above the buttons; Enter runs the code too.
     local code = CreateFrame("EditBox", nil, window, "InputBoxTemplate")
-    local run = CreateButton("Run", function()
+    local run = CreateButton(L["Run"], function()
         local text = strtrim(code:GetText() or "")
         if text ~= "" then
             code:SetText("")

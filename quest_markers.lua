@@ -45,8 +45,10 @@ local function HasOpenQuestObjective(unit)
     if not (C_TooltipInfo and C_TooltipInfo.GetUnit) then
         return false
     end
-    local data = C_TooltipInfo.GetUnit(unit)
-    if not (data and data.lines) then
+    -- The call itself fails for some mobs in dungeons (it cannot build the lines' colours), so
+    -- a failure counts as a tooltip that cannot be read.
+    local ok, data = pcall(C_TooltipInfo.GetUnit, unit)
+    if not (ok and data and data.lines) then
         return false
     end
 

@@ -34,4 +34,26 @@ ns.QUEST_ITEMS = {
     [19273] = { quest = 7929, name = "Darkmoon Elementals Deck", madeInto = "Elementals Deck" }, -- Six of Elementals
     [19274] = { quest = 7929, name = "Darkmoon Elementals Deck", madeInto = "Elementals Deck" }, -- Seven of Elementals
     [19275] = { quest = 7929, name = "Darkmoon Elementals Deck", madeInto = "Elementals Deck" }, -- Eight of Elementals
+    -- The Dungeon Set 2 quest chain (as in the Dungeon Set Tracker addon)
+    [21928] = { usedFor = "An Earnest Proposition" }, -- Winterspring Blood Sample (one quest per class)
+    [22381] = { usedFor = "An Earnest Proposition" }, -- Silithus Venom Sample (one quest per class)
+    [21935] = { quest = 8924, name = "Hunting for Ectoplasm" }, -- Stable Ectoplasm
+    [21936] = { quest = 8924, name = "Hunting for Ectoplasm" }, -- Frozen Ectoplasm
+    [21937] = { quest = 8924, name = "Hunting for Ectoplasm" }, -- Scorched Ectoplasm
+    [22338] = { quest = 8921, name = "The Ectoplasmic Distiller" }, -- Volcanic Ash
+    [21938] = { quest = 8925, name = "A Portable Power Source" }, -- Magma Core
+    [21939] = { quest = 8928, name = "A Shifty Merchant" }, -- Fel Elemental Rod
+    [21982] = { quest = 8949, name = "Falrin's Vendetta" }, -- Ogre Warbeads
+    [22224] = { quest = 8950, name = "The Instigator's Enchantment" }, -- Jeering Spectre's Essence
+    [21987] = { quest = 8961, name = "Three Kings of Flame" }, -- Incendicite of Incendius
+    [21988] = { quest = 8961, name = "Three Kings of Flame" }, -- Ember of Emberseer
+    [22014] = { quest = 8961, name = "Three Kings of Flame" }, -- Hallowed Brazier
+    [22094] = { quest = 8970, name = "I See Alcaz Island In Your Future..." }, -- Bloodkelp
+    [22138] = { quest = 8994, name = "Final Preparations" }, -- Blackrock Bracer
+    [22047] = { quest = 9015, name = "The Challenge" }, -- Top Piece of Lord Valthalak's Amulet
+    -- Bodley asks for one of the four at random, in two quests
+    [22226] = { usedFor = "Components of Importance, More Components of Importance" }, -- Druidical Remains
+    [22227] = { usedFor = "Components of Importance, More Components of Importance" }, -- Starbreeze Village Relic
+    [22228] = { usedFor = "Components of Importance, More Components of Importance" }, -- Brilliant Sword of Zealotry
+    [22229] = { usedFor = "Components of Importance, More Components of Importance" }, -- Soul Ashes of the Banished
 }
