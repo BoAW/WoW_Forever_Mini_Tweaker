@@ -114,4 +114,13 @@ ns.DUNGEON_ENTRANCES = {
     ["Un'Goro Crater"] = {
         { name = "Shaper's Terrace", x = 0.481, y = 0.061, levels = { 58, 60 } },
     },
+    -- Raids added 9 December 2026. Barrow Deeps also has an entrance inside Blackmaw Hold, which
+    -- has no place on a zone map.
+    ["Mount Hyjal"] = {
+        { name = "Hyjal Summit", x = 0.890, y = 0.320, levels = { 60, 60 } },
+        { name = "Barrow Deeps", x = 0.700, y = 0.620, levels = { 60, 60 } },
+    },
+    ["Winterspring"] = {
+        { name = "Barrow Deeps", x = 0.528, y = 0.404, levels = { 60, 60 } },
+    },
 }

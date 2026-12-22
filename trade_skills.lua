@@ -1,4 +1,5 @@
 local _, ns = ...
+local L = ns.L
 
 -- The profession window (ProfessionsFrame) rebuilds its recipe list on every update and only
 -- remembers collapsed headers when it is closed, so headers collapsed while it is open open again.
@@ -86,7 +87,7 @@ end
 local function Setup()
     page = ProfessionsFrame and ProfessionsFrame.CraftingPage
     if not (page and page.Init and page.RecipeList and page.RecipeList.ScrollBox and ListHeaderMixin) then
-        print("Mini Tweaker: the profession window was not found, Keep headers collapsed does not work.")
+        print(L.Errors.ProfessionWindowNotFound)
         page = nil
         return
     end

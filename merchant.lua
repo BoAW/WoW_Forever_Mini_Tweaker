@@ -1,4 +1,5 @@
 local _, ns = ...
+local L = ns.L
 
 local sellJunkWithoutConfirmation = false
 
@@ -8,7 +9,7 @@ local sellJunkWithoutConfirmation = false
 function ns.SetupMerchant()
     local button = MerchantSellAllJunkButton
     if not button or not (C_MerchantFrame and C_MerchantFrame.SellAllJunkItems) then
-        print("Mini Tweaker: the sell all junk button was not found.")
+        print(L.Errors.SellJunkButtonNotFound)
         return
     end
 

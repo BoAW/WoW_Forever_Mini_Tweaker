@@ -1,5 +1,23 @@
 # Changelog
 
+## 0.7.0 - 22 December 2026
+
+- Hide social button on the Mini Tweaker options page, under Chat, hides the social (Quick Join) button above the chat window. It is hidden from the start.
+- An error log: Mini Tweaker collects the Lua errors of every addon, its own included, and the interface actions the game blocked. A new error is written once in the chat. `/mtw errors` opens a window with all of them, with the stack, ready to copy, and its Clear button or `/mtw errors clear` empties it. Collect errors on the Mini Tweaker options page turns it off.
+- A money bag on each vendor in the Vendors window instead of the Items button. Click it to see what the vendor sells, as before.
+- The window with what a vendor sells is narrower.
+- The raids Hyjal Summit and Barrow Deeps on the Mount Hyjal map, and the Barrow Deeps entrance on the Winterspring map.
+- The quest log shows "n of x" between the previous and next quest buttons: which quest you are on, and how many quests you have.
+- An arrow button beside the next quest button opens a list of all your quests under their zones, also zones collapsed in the quest log, with the shown quest marked, under the button. Click a quest to show it. A box at each quest shows whether it is tracked; click the box to track or untrack the quest.
+- The previous and next quest buttons in the quest log no longer skip the quests under a collapsed zone, and go on from the last quest to the first and back from the first to the last.
+- The Map options box is drawn above the map's frame and border and above the Vendors window, also when moved onto them.
+- The Map options box takes less room on the map: lower rows with smaller checkboxes and text.
+- The Map options box can be moved with Shift and drag anywhere on the screen, also beside the map.
+- The Map options box no longer goes partly out of sight when folded out after being moved near an edge while folded up.
+- The texts under the options on the options pages are no longer cut off with "...": a row is as high as its text needs.
+- Two more vendors in Ironforge, and updated items and prices for several others.
+- Internal clean-up of the language files.
+
 ## 0.6.0 - 18 December 2026
 
 - Onyxia's Lair on the Dustwallow Marsh map.

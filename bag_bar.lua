@@ -1,4 +1,5 @@
 local _, ns = ...
+local L = ns.L
 
 -- Same circular mask and atlases as the mainline bag buttons.
 local CIRCLE_MASK = "Interface\\CharacterFrame\\TempPortraitAlphaMask"
@@ -110,7 +111,7 @@ end
 function ns.SetBagSlotsRound(round)
     local missingAtlas = round and FindMissingRoundArt()
     if missingAtlas then
-        print(("Mini Tweaker: the art %s was not found, so the bag slots stay square."):format(missingAtlas))
+        print((L.Errors.BagSlotArtNotFound):format(missingAtlas))
         return
     end
 

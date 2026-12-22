@@ -29,7 +29,7 @@ local TOOLTIP_MAX_ITEMS = 25
 local SEARCH_MIN_LENGTH = 2
 -- Room kept free above the window inside the map, for the round map button.
 local INSIDE_OFFSET_Y = -44
-local ALL_KINDS = L["All vendors"]
+local ALL_KINDS = L.VendorList.AllVendors
 local PIN_ICON = "Interface\\GossipFrame\\VendorGossipIcon"
 -- The money bag's size, as in templates.xml, and the dots of a walking vendor's route.
 local PIN_SIZE = 20
@@ -411,7 +411,7 @@ local function AddVendorTooltip(vendor, zone)
     end
     local items = GetSortedVendorItems(vendor.id)
     if not items then
-        GameTooltip:AddLine(L["What this vendor sells is not known yet. Open the vendor to add it."], 0.85, 0.85, 0.85, true)
+        GameTooltip:AddLine(L.VendorList.WhatThisVendorSellsIs, 0.85, 0.85, 0.85, true)
         return
     end
     local ordered = items
@@ -430,12 +430,12 @@ local function AddVendorTooltip(vendor, zone)
     GameTooltip:AddLine(" ")
     for index, entry in ipairs(ordered) do
         if index > TOOLTIP_MAX_ITEMS then
-            GameTooltip:AddLine(L["... and %d more"]:format(#ordered - TOOLTIP_MAX_ITEMS), 0.85, 0.85, 0.85)
+            GameTooltip:AddLine(L.VendorList.AndNMore:format(#ordered - TOOLTIP_MAX_ITEMS), 0.85, 0.85, 0.85)
             break
         end
         local name = ColorItemName(entry[1])
         if entry[3] then
-            name = name .. " |cffd9d9d9" .. L["(limited, comes back)"] .. "|r"
+            name = name .. " |cffd9d9d9" .. L.VendorList.LimitedComesBack .. "|r"
         end
         local price = entry[2] and entry[2] > 0 and FormatPrice(entry[2]) or ""
         GameTooltip:AddDoubleLine(name, price, 1, 1, 1, 1, 1, 1)
@@ -742,7 +742,7 @@ end
 
 -- The window with what a vendor sells, opened with the button on the vendor's row, beside the
 -- vendor list. Each item with its icon, name and price; pointing at one shows the item.
-local ITEM_WINDOW_WIDTH = 520
+local ITEM_WINDOW_WIDTH = 325
 local ITEM_ROW_HEIGHT = 22
 local itemWindow
 
@@ -778,7 +778,7 @@ local function GetItemRow(index)
         SetTooltipOwner(self)
         GameTooltip:SetItemByID(self.itemID)
         if self.limited then
-            GameTooltip:AddLine(L["The vendor has only a few; they come back later."], 0.85, 0.85, 0.85, true)
+            GameTooltip:AddLine(L.VendorList.VendorHasOnlyFewThey, 0.85, 0.85, 0.85, true)
         end
         GameTooltip:Show()
     end)
@@ -813,7 +813,7 @@ local function CreateItemWindow()
     empty:SetPoint("RIGHT", -PADDING - 24, 0)
     empty:SetJustifyH("LEFT")
     empty:SetTextColor(0.85, 0.85, 0.85)
-    empty:SetText(L["What this vendor sells is not known yet. Open the vendor to add it."])
+    empty:SetText(L.VendorList.WhatThisVendorSellsIs)
     itemWindow.empty = empty
 end
 
@@ -865,7 +865,7 @@ local function ToggleVendorItems(vendor)
         row.icon:SetTexture(GetItemIconTexture(entry[1]))
         local name = ColorItemName(entry[1])
         if entry[3] then
-            name = name .. " |cffd9d9d9" .. L["(limited, comes back)"] .. "|r"
+            name = name .. " |cffd9d9d9" .. L.VendorList.LimitedComesBack .. "|r"
         end
         row.name:SetText(name)
         row.price:SetText(entry[2] and entry[2] > 0 and FormatPrice(entry[2]) or "")
@@ -904,17 +904,18 @@ local function GetRow(index)
     highlight:SetAllPoints()
     highlight:SetColorTexture(1, 1, 1, 0.1)
 
-    -- The button at the far right of the row that opens the window with what the vendor sells.
-    local itemsButton = CreateFrame("Button", nil, row, "UIPanelButtonTemplate")
-    itemsButton:SetSize(52, 20)
+    -- The money bag at the far right of the row that opens the window with what the vendor sells.
+    local itemsButton = CreateFrame("Button", nil, row)
+    itemsButton:SetSize(20, 20)
     itemsButton:SetPoint("RIGHT", -2, 0)
-    itemsButton:SetText(L["Items"])
+    itemsButton:SetNormalTexture(PIN_ICON)
+    itemsButton:SetHighlightTexture(PIN_ICON, "ADD")
     itemsButton:SetScript("OnClick", function()
         ToggleVendorItems(row.vendor)
     end)
     itemsButton:SetScript("OnEnter", function(self)
         SetTooltipOwner(self)
-        GameTooltip:AddLine(L["Show what this vendor sells"], 1, 1, 1)
+        GameTooltip:AddLine(L.VendorList.ShowWhatThisVendorSells, 1, 1, 1)
         GameTooltip:Show()
     end)
     itemsButton:SetScript("OnLeave", function()
@@ -1058,7 +1059,7 @@ local function UpdateList()
     window.onMinimap:SetChecked(MiniTweakerDB.vendorsOnMinimap and true or false)
     -- Named after the other faction, as Show Horde vendors for an Alliance player.
     local otherName = UnitFactionGroup("player") == "Horde" and FACTION_ALLIANCE or FACTION_HORDE
-    SetCheckboxLabel(window.otherFaction, L["Show %s vendors"]:format(otherName))
+    SetCheckboxLabel(window.otherFaction, L.Common.ShowNVendors:format(otherName))
     window.selector.Text:SetText(selectedKind)
 
     local count = 0
@@ -1096,7 +1097,7 @@ local function UpdateList()
     window.selectAll:SetChecked(#listed > 0 and allPinned)
     window.selectAll:SetEnabled(#listed > 0)
     window.content:SetHeight(math.max(count * ROW_HEIGHT, 1))
-    window.empty:SetText(searchText == "" and L["No vendors in this zone."] or L["No vendors or items by that name."])
+    window.empty:SetText(searchText == "" and L.VendorList.NoVendorsInThisZone or L.VendorList.NoVendorsOrItemsBy)
     window.empty:SetShown(count == 0)
     -- Back to the top only when the list shows something else, not after a click.
     local key = (searchText == "" and tostring(mapID) or searchText) .. "|" .. selectedKind
@@ -1145,10 +1146,10 @@ end
 
 local function CreateWindow()
     window = CreateStyledWindow(WINDOW_WIDTH)
-    SetWindowTitle(window, L["Vendors"])
-    -- Aa at the left of the title bar opens a menu with the text sizes, the same choice as on
+    SetWindowTitle(window, L.Common.Vendors)
+    -- Aa at the right of the title bar opens a menu with the text sizes, the same choice as on
     -- the World map options page.
-    ns.CreateTextSizeButton(window, L["Choose the size of the text in the Vendors window."], function()
+    ns.CreateTextSizeButton(window, L.VendorList.ChooseSizeOfTextIn, function()
         return MiniTweakerDB.vendorTextSize
     end, function(value)
         ns.SetOption("vendorTextSize", value)
@@ -1208,7 +1209,7 @@ local function CreateWindow()
     search:SetPoint("RIGHT", window, "RIGHT", -PADDING, 0)
     search:SetAutoFocus(false)
     if search.Instructions then
-        search.Instructions:SetText(L["Search for an item or vendor"])
+        search.Instructions:SetText(L.VendorList.SearchForItemOrVendor)
     end
     search:HookScript("OnTextChanged", function(self)
         local text = strtrim(self:GetText() or ""):lower()
@@ -1235,7 +1236,7 @@ local function CreateWindow()
     window.onMinimap = CreateHeaderCheckbox(selector, -26, function(checked)
         ns.SetOption("vendorsOnMinimap", checked)
     end, SHOW_ON_MINIMAP_OFFSET_X)
-    SetCheckboxLabel(window.onMinimap, L["Show on minimap"])
+    SetCheckboxLabel(window.onMinimap, L.VendorList.ShowOnMinimap)
     -- Select all, below them: keeps the spots of all the vendors in the list on the map, or
     -- none of them.
     window.selectAll = CreateHeaderCheckbox(selector, -50, function(checked)
@@ -1245,7 +1246,7 @@ local function CreateWindow()
         UpdateList()
         RefreshPins()
     end)
-    SetCheckboxLabel(window.selectAll, L["Select all"])
+    SetCheckboxLabel(window.selectAll, L.Common.SelectAll)
 
     -- Shift and click on an item, in the bags, a vendor's list or the chat, puts its name in
     -- the search field while the field has the cursor, as in the auction house. The game
@@ -1305,7 +1306,7 @@ local function CreateWindow()
     empty:SetPoint("RIGHT", -PADDING - 24, 0)
     empty:SetJustifyH("LEFT")
     empty:SetTextColor(0.85, 0.85, 0.85)
-    empty:SetText(L["No vendors in this zone."])
+    empty:SetText(L.VendorList.NoVendorsInThisZone)
     window.empty = empty
 end
 
@@ -1410,27 +1411,27 @@ local function LearnVendor(unit)
 end
 
 local function PrintLearned(vendor)
-    print(L["Mini Tweaker: %s%s added to the vendor list."]:format(vendor.name,
+    print(L.VendorList.MiniTweakerNNAdded:format(vendor.name,
         vendor.title and (" <" .. vendor.title .. ">") or ""))
 end
 
 -- /mtw vendor add: adds the target as a vendor where the player stands.
 function ns.AddTargetVendor()
     if not UnitExists("target") then
-        print(L["Mini Tweaker: target the vendor first, then type /mtw vendor add."])
+        print(L.VendorList.MiniTweakerTargetVendorFirst)
         return
     end
     local result, vendor = LearnVendor("target")
     if result == "learned" then
         PrintLearned(vendor)
     elseif result == "known" then
-        print(L["Mini Tweaker: %s is already on the vendor list."]:format(UnitName("target")))
+        print(L.VendorList.MiniTweakerNIsAlready:format(UnitName("target")))
     elseif result == "not an NPC" then
-        print(L["Mini Tweaker: the target is not an NPC."])
+        print(L.VendorList.MiniTweakerTargetIsNot)
     elseif result == "hidden" then
-        print(L["Mini Tweaker: the game hides this NPC from addons here, so it cannot be added."])
+        print(L.VendorList.MiniTweakerGameHidesThis)
     else
-        print(L["Mini Tweaker: vendors cannot be added here, as this place has no map."])
+        print(L.VendorList.MiniTweakerVendorsCannotBe)
     end
 end
 
@@ -1455,18 +1456,18 @@ end
 -- data/vendors.lua keep the places the list gives them.
 function ns.RemoveTargetVendor()
     if not UnitExists("target") then
-        print(L["Mini Tweaker: target the vendor first, then type /mtw vendor remove."])
+        print(L.VendorList.MiniTweakerTargetVendorFirst2)
         return
     end
     local id, hidden = GetNpcID("target")
     if hidden or IsSecret(UnitName("target")) then
-        print(L["Mini Tweaker: the game hides this NPC from addons here, so it cannot be removed."])
+        print(L.VendorList.MiniTweakerGameHidesThis2)
         return
     end
     local learned = MiniTweakerDB.learnedVendors or {}
     local saved = id and learned[id]
     if not saved then
-        print(L["Mini Tweaker: %s has not been added to the vendor list, so there is nothing to remove."]:format(
+        print(L.VendorList.MiniTweakerNHasNot:format(
             UnitName("target")))
         return
     end
@@ -1494,7 +1495,7 @@ function ns.RemoveTargetVendor()
     learned[id] = nil
     SetPinned(vendor, false)
     ns.UpdateVendorList()
-    print(L["Mini Tweaker: %s removed from the vendor list."]:format(saved.name))
+    print(L.VendorList.MiniTweakerNRemovedFrom:format(saved.name))
 end
 
 -- What the open vendor sells, read from the vendor's own list of items and kept in

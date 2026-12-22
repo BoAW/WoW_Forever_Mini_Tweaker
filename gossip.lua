@@ -1,4 +1,5 @@
 local _, ns = ...
+local L = ns.L
 
 -- The icon the game shows beside a banker's "deposit box" option (Interface\GossipFrame\BankerGossipIcon).
 local BANKER_ICON = 132050
@@ -31,7 +32,7 @@ end
 
 function ns.SetupGossip()
     if not (C_GossipInfo and C_GossipInfo.GetOptions and C_GossipInfo.SelectOption) then
-        print("Mini Tweaker: the NPC dialogue functions were not found.")
+        print(L.Errors.DialogueFunctionsNotFound)
         return
     end
 

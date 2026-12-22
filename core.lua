@@ -17,7 +17,7 @@ function ns.SetArtHidden(bar, barName, artKey, hidden)
     if art then
         art:SetParent(hidden and hiddenParent or bar)
     else
-        print(("Mini Tweaker: %s.%s was not found."):format(barName, artKey))
+        print((L.Errors.ArtNotFound):format(barName, artKey))
     end
 end
 
@@ -161,6 +161,84 @@ function ns.SetWindowTitle(frame, text)
     end
 end
 
+-- A button in the game's style, as wide as its text. Used by the log and error log windows.
+function ns.CreateTextButton(parent, text, onClick)
+    local button = CreateFrame("Button", nil, parent, "UIPanelButtonTemplate")
+    button:SetText(text)
+    button:SetSize(button:GetFontString():GetStringWidth() + 24, 22)
+    button:SetScript("OnClick", onClick)
+    return button
+end
+
+-- A box with a dark background and a scroll bar, holding text that can be selected and copied
+-- but not changed. Used by the log and error log windows. scrollName names the scroll frame,
+-- which its template needs; textWidth is the width of the text. box:SetText(text) shows a text
+-- with its last line in view; box.editBox is the text field; box.onCopy, when set, is called
+-- when Ctrl+C (Cmd+C on a Mac) is pressed in the text.
+function ns.CreateCopyTextBox(parent, scrollName, textWidth)
+    local box = CreateFrame("Frame", nil, parent, "BackdropTemplate")
+    box:SetBackdrop({
+        bgFile = "Interface\\Buttons\\WHITE8X8",
+        edgeFile = "Interface\\Buttons\\WHITE8X8",
+        edgeSize = 1,
+    })
+    box:SetBackdropColor(0.05, 0.05, 0.05, 1)
+    box:SetBackdropBorderColor(0.6, 0.5, 0.25)
+
+    local text = ""
+    local scrollToEnd = false
+
+    local scroll = CreateFrame("ScrollFrame", scrollName, box, "UIPanelScrollFrameTemplate")
+    scroll:SetPoint("TOPLEFT", 6, -6)
+    scroll:SetPoint("BOTTOMRIGHT", -26, 6)
+
+    local editBox = CreateFrame("EditBox", nil, scroll)
+    editBox:SetMultiLine(true)
+    editBox:SetAutoFocus(false)
+    editBox:SetFontObject(ChatFontNormal)
+    editBox:SetWidth(textWidth)
+    scroll:SetScrollChild(editBox)
+    scroll:HookScript("OnScrollRangeChanged", function(self, _, yRange)
+        if scrollToEnd then
+            scrollToEnd = false
+            self:SetVerticalScroll(yRange or self:GetVerticalScrollRange())
+        end
+    end)
+    -- A click anywhere in the box puts the cursor in the text.
+    box:SetScript("OnMouseDown", function()
+        editBox:SetFocus()
+    end)
+    -- Read-only: a change typed by the player is undone.
+    editBox:SetScript("OnTextChanged", function(self, userInput)
+        if userInput then
+            self:SetText(text)
+        end
+    end)
+    editBox:SetScript("OnEscapePressed", function(self)
+        self:ClearFocus()
+    end)
+    editBox:SetScript("OnKeyDown", function(_, key)
+        local copyKey = IsControlKeyDown() or (IsMetaKeyDown and IsMetaKeyDown())
+        if key == "C" and copyKey and box.onCopy then
+            box.onCopy()
+        end
+    end)
+
+    function box:SetText(newText)
+        text = newText
+        editBox:SetText(text)
+        -- The last line is kept in view: the text field grows a moment later, so the scroll
+        -- range is only known then (OnScrollRangeChanged above).
+        scrollToEnd = true
+        C_Timer.After(0, function()
+            scroll:SetVerticalScroll(scroll:GetVerticalScrollRange())
+        end)
+    end
+
+    box.editBox = editBox
+    return box
+end
+
 -- The text sizes to choose from: the game's own small text, or a size in points as in the
 -- chat. Used by the Vendors window, the log window and the World map options page.
 -- The game's small text is shown with its size in points, as the chat does, and a size the
@@ -197,7 +275,7 @@ end
 -- An Aa button at the left of a window's title bar that opens a menu with the text sizes.
 -- getValue gives the chosen size, setValue is called with a new one.
 function ns.CreateTextSizeButton(window, description, getValue, setValue)
-    -- A red button as the Items buttons, so it is easy to see.
+    -- A red button, so it is easy to see.
     local button = CreateFrame("Button", nil, window, "UIPanelButtonTemplate")
     button:SetSize(32, 18)
     button:SetPoint("TOPLEFT", 6, -2)
@@ -206,7 +284,7 @@ function ns.CreateTextSizeButton(window, description, getValue, setValue)
     button:SetText("Aa")
     button:SetScript("OnClick", function(self)
         MenuUtil.CreateContextMenu(self, function(_, root)
-            root:CreateTitle(L["Text size"])
+            root:CreateTitle(L.Core.TextSize)
             for _, size in ipairs(ns.TEXT_SIZES) do
                 root:CreateRadio(size.label, function()
                     return (getValue() or "standard") == size.value
@@ -218,7 +296,7 @@ function ns.CreateTextSizeButton(window, description, getValue, setValue)
     end)
     button:SetScript("OnEnter", function(self)
         ns.SetTooltipOwner(self)
-        GameTooltip:SetText(L["Text size"])
+        GameTooltip:SetText(L.Core.TextSize)
         GameTooltip:AddLine(description, 1, 1, 1, true)
         GameTooltip:Show()
     end)

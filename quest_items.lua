@@ -111,7 +111,7 @@ local function KnownQuestText(itemID)
     local known = ns.QUEST_ITEMS and ns.QUEST_ITEMS[itemID]
         or (MiniTweakerDB.questItemLog and MiniTweakerDB.questItemLog[itemID])
     if not known then
-        return L["Unknown"]
+        return L.QuestItems.Unknown
     end
     if known.usedFor then
         return known.usedFor
@@ -121,15 +121,15 @@ local function KnownQuestText(itemID)
         title = known.name
     end
     if known.leftOver then
-        return L["Nothing (left over from %s)"]:format(title)
+        return L.QuestItems.NothingLeftOverFromN:format(title)
     end
     if known.madeInto then
         return known.madeInto .. " (" .. title .. ")"
     end
     if IsQuestCompleted(known.quest) then
-        return L["%s (completed)"]:format(title)
+        return L.QuestItems.NCompleted:format(title)
     end
-    return L["%s (not in quest log)"]:format(title)
+    return L.QuestItems.NNotInQuestLog:format(title)
 end
 
 -- True when the tooltip has the game's "This Item Begins a Quest" line.
@@ -170,21 +170,21 @@ local function OnItemTooltip(tooltip, data)
     end
     local quest = questByItemName[itemName]
     if quest then
-        tooltip:AddLine(L["Used for: %s"]:format(quest.title), NORMAL_FONT_COLOR:GetRGB())
+        tooltip:AddLine(L.QuestItems.UsedForN:format(quest.title), NORMAL_FONT_COLOR:GetRGB())
     else
         local text = KnownQuestText(data.id)
         -- An item that begins a quest is used for that quest, and an item with a "Use:" effect
         -- is used by itself, so "Unknown" says nothing there.
-        if text ~= L["Unknown"] or not (BeginsQuest(tooltip) or HasUseEffect(data.id)) then
-            tooltip:AddLine(L["Used for: %s"]:format(text), NORMAL_FONT_COLOR:GetRGB())
+        if text ~= L.QuestItems.Unknown or not (BeginsQuest(tooltip) or HasUseEffect(data.id)) then
+            tooltip:AddLine(L.QuestItems.UsedForN:format(text), NORMAL_FONT_COLOR:GetRGB())
         end
     end
     local known = ns.QUEST_ITEMS and ns.QUEST_ITEMS[data.id]
     if known and known.currencyAt then
-        tooltip:AddLine(L["Currency at: %s"]:format(known.currencyAt), NORMAL_FONT_COLOR:GetRGB())
+        tooltip:AddLine(L.QuestItems.CurrencyAtN:format(known.currencyAt), NORMAL_FONT_COLOR:GetRGB())
     end
     if known and known.droppedBy then
-        tooltip:AddLine(L["Dropped by: %s"]:format(known.droppedBy), NORMAL_FONT_COLOR:GetRGB())
+        tooltip:AddLine(L.QuestItems.DroppedByN:format(known.droppedBy), NORMAL_FONT_COLOR:GetRGB())
     end
 end
 
@@ -252,7 +252,7 @@ end
 function ns.SetupQuestItems()
     if not (TooltipDataProcessor and TooltipDataProcessor.AddTooltipPostCall and C_QuestLog
             and C_QuestLog.GetQuestObjectives) then
-        print("Mini Tweaker: the quest item tooltip functions were not found.")
+        print(L.Errors.QuestItemTooltipNotFound)
         return
     end
 

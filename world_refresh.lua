@@ -1,4 +1,5 @@
 local _, ns = ...
+local L = ns.L
 
 -- The "World refresh in X minutes" bar. Blizzard's bar sits in the alert frames above the chat,
 -- and moving it from addon code tainted Blizzard's later layout (the objective tracker failed on a
@@ -84,7 +85,7 @@ local function Setup()
     blizzardBar = _G[FRAME_NAME]
     blizzardMinimize = _G[MINIMIZE_NAME]
     if not blizzardBar then
-        print("Mini Tweaker: " .. FRAME_NAME .. " was not found.")
+        print(L.Errors.FrameNotFound:format(FRAME_NAME))
         return
     end
     CreateCopy()

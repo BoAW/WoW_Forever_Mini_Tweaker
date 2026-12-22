@@ -1,4 +1,5 @@
 local _, ns = ...
+local L = ns.L
 
 -- The small day and night icon at the top of the minimap. Blizzard keeps it as
 -- MinimapCluster.DielFrame; if that is missing, it is found among the minimap's child frames
@@ -113,7 +114,7 @@ function ns.SetupDayCycle()
             ticker:Cancel()
         elseif tries >= SEARCH_TRIES then
             ticker:Cancel()
-            print("Mini Tweaker: the day and night icon on the minimap was not found.")
+            print(L.Errors.DayNightIconNotFound)
         end
     end)
 end

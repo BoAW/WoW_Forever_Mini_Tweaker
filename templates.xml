@@ -7,7 +7,7 @@
                 <FontString parentKey="Text" inherits="GameFontHighlight" justifyH="LEFT" justifyV="TOP">
                     <Anchors>
                         <Anchor point="TOPLEFT" x="37" y="-4"/>
-                        <Anchor point="RIGHT" x="-20"/>
+                        <Anchor point="TOPRIGHT" x="-20" y="-4"/>
                     </Anchors>
                 </FontString>
             </Layer>

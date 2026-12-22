@@ -2,111 +2,55 @@ local addonName, ns = ...
 local L = ns.L
 
 -- Shown at the top of the Mini Tweaker page itself.
-local DESCRIPTION = L["Mini Tweaker makes small changes to the default interface. It can hide art you do not need, show the bag slots as circles, mark the mobs you still need for a quest, sell junk without asking, and show zone levels, dungeon entrances, boats and zeppelins on the world map. Each page under Mini Tweaker in the list holds the options for one part of the screen."]
+local DESCRIPTION = L.Options.MiniTweakerMakesSmallChanges
+
+-- A changelog date, { day, month, year }, as "18 December 2026" in the game's language.
+local function FormatDate(date)
+    return date[1] .. " " .. L.Options.MonthNames[date[2]] .. " " .. date[3]
+end
 
 -- Shown at the bottom of the Mini Tweaker page, newest version first.
 -- Each line must fit on one line of the page.
 local CHANGELOG = {
     {
+        version = "0.7.0",
+        date = { 22, 12, 2026 },
+        changes = L.Changelog.V0_7_0,
+    },
+    {
         version = "0.6.0",
-        date = "18 December 2026",
-        changes = {
-            "Onyxia's Lair on the Dustwallow Marsh map.",
-            "Previous and next quest buttons in the world map's quest log.",
-            "German, French, Korean, Portuguese, Russian and Chinese texts.",
-            "Show on minimap and Select all in the Vendors window.",
-            "A vendor who walks a route gets one money bag and dots along the route.",
-            "The Vendors window is as tall as the small map window.",
-            "The Vendors and log windows come to the front when clicked.",
-            "The text size menus show the game's text size in points.",
-            "The Vendors windows fade while you move, as the world map does.",
-            "The items for the Dungeon Set 2 quest chain in the quest item tooltips.",
-            "Crafting reagents are no longer shown as quest items.",
-            "Quest markers no longer fail on some mobs in dungeons.",
-            "More vendors and items found in the game.",
-        },
+        date = { 18, 12, 2026 },
+        changes = L.Changelog.V0_6_0,
     },
     {
         version = "0.5.0",
-        date = "7 December 2026",
-        changes = {
-            "Boat, ferry, zeppelin, skyship and tram stops on the zone maps.",
-            "Point at a stop to see where it goes, how long the trip takes and who it is for.",
-            "The boat and zeppelin routes as lines on the world and continent maps.",
-            "A Routes checkbox on the map, in a box shared with Flight Hub.",
-            "The box with the Routes checkbox can be folded up, so it is not in the way.",
-            "Show Alliance, Show Horde and Show Both for the routes.",
-            "A button on the world map with a menu of the World map options.",
-            "The map button is shared with Pet Map and Flight Hub when they are installed.",
-            "The flight paths have moved to a new addon, Flight Hub.",
-            "A Vendors window beside the map with the vendors in the zone, by kind.",
-            "Point at a vendor to see what it sells, and click it to keep its pin.",
-            "An Items button on each vendor shows everything it sells, with prices.",
-            "Search for an item to find the vendors in every zone that sell it.",
-            "Vendors missing from the list are added when you open them.",
-            "Selected vendors can also be shown on the minimap.",
-            "Choose the text size of the Vendors windows.",
-            "Show the quest a quest item is used for in its tooltip.",
-            "Quest links sent as plain text by Questie can be clicked in the chat.",
-            "/mtw log opens a log window with the chat text, ready to copy.",
-            "Headers you collapse in the profession window stay collapsed.",
-            "Open the bank directly when the banker has no other option.",
-            "Choose the only option in an NPC dialogue at once.",
-            "Quest markers also on mobs the game does not name for the quest.",
-            "The chat names the addon behind \"Interface action failed\".",
-            "The levels of Tirisfal Glades and Western Plaguelands moved onto the land.",
-            "The day and night icon on the minimap is found at night too.",
-        },
+        date = { 7, 12, 2026 },
+        changes = L.Changelog.V0_5_0,
     },
     {
         version = "0.4.0",
-        date = "14 November 2026",
-        changes = {
-            "Dungeon entrances on the zone maps.",
-            "Hide the day and night icon, or move it around the minimap or freely.",
-            "Move the World refresh bar with Shift and drag, and put it back with Reset.",
-            "A changelog on the Mini Tweaker page.",
-            "An About section on the Mini Tweaker page.",
-            "Show levels 36-44 for Riverglades on the world map.",
-            "The levels on the world map now follow WoW Forever.",
-        },
+        date = { 14, 11, 2026 },
+        changes = L.Changelog.V0_4_0,
     },
     {
         version = "0.3.1",
-        date = "13 November 2026",
-        changes = {
-            "The options to hide the gryphons on the action bar have been removed.",
-        },
+        date = { 13, 11, 2026 },
+        changes = L.Changelog.V0_3_1,
     },
     {
         version = "0.3.0",
-        date = "12 November 2026",
-        changes = {
-            "Sell all junk items without the Yes/No question.",
-        },
+        date = { 12, 11, 2026 },
+        changes = L.Changelog.V0_3_0,
     },
     {
         version = "0.2.0",
-        date = "11 November 2026",
-        changes = {
-            "Hide the marker on the shop button.",
-            "Known and undiscovered flight paths on the zone maps.",
-            "The options open on the last page you chose, also after a reload.",
-        },
+        date = { 11, 11, 2026 },
+        changes = L.Changelog.V0_2_0,
     },
     {
         version = "0.1.0",
-        date = "10 November 2026",
-        changes = {
-            "Hide the background of the micro menu and the bag bar.",
-            "Round bag slots.",
-            "Hide the marker on the ? button and the chat channel button.",
-            "Threat percentage on the target frame.",
-            "A quest icon beside the nameplates of mobs you still need for a quest.",
-            "Suggested zone levels on the continent map.",
-            "Hide the gryphons on the action bar.",
-            "A minimap button that opens the options.",
-        },
+        date = { 10, 11, 2026 },
+        changes = L.Changelog.V0_1_0,
     },
 }
 
@@ -116,16 +60,23 @@ local OPTIONS = {
     {
         key = "showMinimapButton",
         heading = "Minimap",
-        label = L["Show minimap button"],
-        tooltip = L["Shows a button on the edge of the minimap that opens these options. Drag it to move it."],
+        label = L.Options.ShowMinimapButton,
+        tooltip = L.Options.ShowMinimapButtonTooltip,
         default = true,
         apply = ns.SetMinimapButtonShown,
     },
     {
+        key = "captureErrors",
+        heading = "Errors",
+        label = L.Options.CollectErrors,
+        tooltip = L.Options.CollectErrorsTooltip,
+        default = true,
+    },
+    {
         key = "hideMicroMenuArt",
-        area = "Micro menu",
-        label = L["Hide micro menu background"],
-        tooltip = L["Removes the background and border behind the micro menu buttons."],
+        area = "MicroMenu",
+        label = L.Options.HideMicroMenuBackground,
+        tooltip = L.Options.HideMicroMenuBackgroundTooltip,
         default = true,
         apply = function(value)
             ns.SetArtHidden(MicroMenu, "MicroMenu", "BackgroundArt", value)
@@ -134,9 +85,9 @@ local OPTIONS = {
     },
     {
         key = "hideBagBarArt",
-        area = "Bag bar",
-        label = L["Hide bag bar background"],
-        tooltip = L["Removes the background behind the bag slots and the lines between them."],
+        area = "BagBar",
+        label = L.Options.HideBagBarBackground,
+        tooltip = L.Options.HideBagBarBackgroundTooltip,
         default = true,
         apply = function(value)
             ns.SetArtHidden(BagsBar, "BagsBar", "BorderArt", value)
@@ -146,26 +97,26 @@ local OPTIONS = {
     },
     {
         key = "roundBagSlots",
-        area = "Bag bar",
-        label = L["Round bag slots"],
-        tooltip = L["Shows the bag slots as circles with round rings instead of squares."],
+        area = "BagBar",
+        label = L.Options.RoundBagSlots,
+        tooltip = L.Options.RoundBagSlotsTooltip,
         default = true,
         apply = ns.SetBagSlotsRound,
     },
     {
         key = "hideMenuNotification",
-        area = "Micro menu",
-        label = L["Hide marker on the ? button"],
-        tooltip = L["Removes the small marker on the ? button that appears for new settings and unseen Edit Mode tips."],
+        area = "MicroMenu",
+        label = L.Options.HideMarkerOnButton,
+        tooltip = L.Options.HideMarkerOnButtonTooltip,
         default = true,
         createPreview = ns.CreateMenuMarkerPreview,
         apply = ns.SetMenuNotificationHidden,
     },
     {
         key = "hideShopNotification",
-        area = "Micro menu",
-        label = L["Hide marker on the shop button"],
-        tooltip = L["Removes the small marker on the shop button that appears when the shop has new products."],
+        area = "MicroMenu",
+        label = L.Options.HideMarkerOnShopButton,
+        tooltip = L.Options.HideMarkerOnShopButtonTooltip,
         default = true,
         createPreview = ns.CreateShopMarkerPreview,
         apply = ns.SetShopNotificationHidden,
@@ -173,67 +124,76 @@ local OPTIONS = {
     {
         key = "hideChatChannelButton",
         area = "Chat",
-        label = L["Hide chat channel button"],
-        tooltip = L["Removes the flashing chat channel button beside the chat window."],
+        label = L.Options.HideChatChannelButton,
+        tooltip = L.Options.HideChatChannelButtonTooltip,
         default = true,
         createPreview = ns.CreateChatChannelPreview,
         apply = ns.SetChatChannelButtonHidden,
     },
     {
+        key = "hideSocialButton",
+        area = "Chat",
+        label = L.Options.HideSocialButton,
+        tooltip = L.Options.HideSocialButtonTooltip,
+        default = true,
+        createPreview = ns.CreateSocialButtonPreview,
+        apply = ns.SetSocialButtonHidden,
+    },
+    {
         -- Reads and writes the game's own CVar, so the addon keeps no copy of its own and
         -- the checkbox shows what is actually set, also after /console changes.
         key = "threatShowNumeric",
-        area = "Target frame",
+        area = "TargetFrame",
         cvar = true,
-        label = L["Show threat percentage"],
-        tooltip = L["Shows your threat on the target frame as a percentage while you are in combat with it."],
+        label = L.Options.ShowThreatPercentage,
+        tooltip = L.Options.ShowThreatPercentageTooltip,
     },
     {
         key = "sellJunkWithoutConfirmation",
         area = "Merchant",
-        label = L["Sell junk without asking"],
-        tooltip = L["Sells all junk items at once when you click Sell All Junk Items, without the Yes/No question."],
+        label = L.Options.SellJunkWithoutAsking,
+        tooltip = L.Options.SellJunkWithoutAskingTooltip,
         default = true,
         apply = ns.SetSellJunkWithoutConfirmation,
     },
     {
         key = "keepTradeSkillHeadersCollapsed",
         area = "Professions",
-        label = L["Keep headers collapsed"],
-        tooltip = L["Headers you collapse in the profession window stay collapsed, also when the game opens them again by itself and after a reload. Remembered for each profession."],
+        label = L.Options.KeepHeadersCollapsed,
+        tooltip = L.Options.KeepHeadersCollapsedTooltip,
         default = true,
         apply = ns.SetKeepTradeSkillHeadersCollapsed,
     },
     {
         key = "showQuestForQuestItems",
         area = "Bags",
-        label = L["Show quest for quest items"],
-        tooltip = L["Adds a line to the tooltip of quest items: the quest in your quest log the item is used for, or Used for: Unknown when no quest in your log names it (not for items with a Use: effect)."],
+        label = L.Options.ShowQuestForQuestItems,
+        tooltip = L.Options.ShowQuestForQuestItemsTooltip,
         default = true,
         apply = ns.SetShowQuestForQuestItems,
     },
     {
         key = "questNavButtons",
-        area = "Quest log",
-        label = L["Previous and next quest buttons"],
-        tooltip = L["Adds a < and a > button beside Back in the quest details of the quest log, to show the previous or the next quest in your log."],
+        area = "QuestLog",
+        label = L.Options.PreviousAndNextQuestButtons,
+        tooltip = L.Options.PreviousAndNextQuestButtonsTooltip,
         default = true,
         apply = ns.SetQuestNavButtons,
     },
     {
         key = "openBankDirectly",
-        area = "NPC dialogue",
-        label = L["Open the bank directly"],
-        tooltip = L["When you talk to a banker whose only option is the bank, the bank opens at once, without the dialogue window first."],
+        area = "NpcDialogue",
+        label = L.Options.OpenBankDirectly,
+        tooltip = L.Options.OpenBankDirectlyTooltip,
         showTooltipBelow = true,
         default = false,
         apply = ns.SetOpenBankDirectly,
     },
     {
         key = "chooseOnlyOption",
-        area = "NPC dialogue",
-        label = L["Choose the only option"],
-        tooltip = L["When you talk to an NPC whose dialogue has only one option and no quests, that option is chosen at once, without the dialogue window first. This applies to every NPC, whatever the option does."],
+        area = "NpcDialogue",
+        label = L.Options.ChooseOnlyOption,
+        tooltip = L.Options.ChooseOnlyOptionTooltip,
         showTooltipBelow = true,
         default = false,
         apply = ns.SetChooseOnlyOption,
@@ -241,17 +201,17 @@ local OPTIONS = {
     {
         key = "questMobMarkers",
         area = "Nameplates",
-        label = L["Mark quest mobs"],
-        tooltip = L["Shows a quest icon beside the nameplate of mobs you still need for one of your quests."],
+        label = L.Options.MarkQuestMobs,
+        tooltip = L.Options.MarkQuestMobsTooltip,
         default = true,
         apply = ns.SetQuestMobMarkers,
     },
     {
         key = "zoneLevelsOnMap",
-        area = "World map",
+        area = "WorldMap",
         maps = "continent",
-        label = L["Show zone levels"],
-        tooltip = L["Shows the suggested levels in each zone on the continent map."],
+        label = L.Options.ShowZoneLevels,
+        tooltip = L.Options.ShowZoneLevelsTooltip,
         default = true,
         apply = function()
             ns.UpdateZoneLevels()
@@ -259,10 +219,10 @@ local OPTIONS = {
     },
     {
         key = "dungeonEntrancesOnMap",
-        area = "World map",
+        area = "WorldMap",
         maps = "zone",
-        label = L["Show dungeon entrances"],
-        tooltip = L["Shows the dungeon entrances on the zone maps. Point at one to see the dungeon and its levels."],
+        label = L.Options.ShowDungeonEntrances,
+        tooltip = L.Options.ShowDungeonEntrancesTooltip,
         default = true,
         apply = function()
             ns.UpdateDungeonEntrances()
@@ -270,10 +230,10 @@ local OPTIONS = {
     },
     {
         key = "transportsOnMap",
-        area = "World map",
+        area = "WorldMap",
         maps = "zone",
-        label = L["Show boats and zeppelins"],
-        tooltip = L["Shows the boat, ferry, zeppelin, skyship and tram stops on the zone maps. Point at one to see where it goes."],
+        label = L.Options.ShowBoatsAndZeppelins,
+        tooltip = L.Options.ShowBoatsAndZeppelinsTooltip,
         default = true,
         apply = function()
             ns.UpdateTransports()
@@ -281,18 +241,18 @@ local OPTIONS = {
     },
     {
         key = "transportDetailsOnMap",
-        area = "World map",
+        area = "WorldMap",
         maps = "zone",
-        label = L["Show boat and zeppelin times and faction"],
-        tooltip = L["When you point at a boat, ferry, zeppelin, skyship or tram stop, shows how long each trip and a whole round take, how long it waits at each stop, and who the route is for."],
+        label = L.Options.ShowBoatAndZeppelinTimes,
+        tooltip = L.Options.ShowBoatAndZeppelinTimesTooltip,
         default = true,
     },
     {
         key = "transportRoutesOnMap",
-        area = "World map",
+        area = "WorldMap",
         maps = "worldAndContinent",
-        label = L["Show the routes as lines"],
-        tooltip = L["Shows the boat, ferry, zeppelin, skyship and tram routes as lines on the world map and the continent maps. The Routes checkbox on the map turns them on and off too."],
+        label = L.Options.ShowRoutesAsLines,
+        tooltip = L.Options.ShowRoutesAsLinesTooltip,
         default = true,
         apply = function()
             ns.UpdateTransports()
@@ -301,10 +261,10 @@ local OPTIONS = {
     },
     {
         key = "allianceOnMap",
-        area = "World map",
+        area = "WorldMap",
         maps = "faction",
-        label = L["Show Alliance"],
-        tooltip = L["Shows the Alliance boat routes on the maps."],
+        label = L.Options.ShowAlliance,
+        tooltip = L.Options.ShowAllianceTooltip,
         default = true,
         apply = function()
             ns.UpdateTransports()
@@ -312,10 +272,10 @@ local OPTIONS = {
     },
     {
         key = "hordeOnMap",
-        area = "World map",
+        area = "WorldMap",
         maps = "faction",
-        label = L["Show Horde"],
-        tooltip = L["Shows the Horde zeppelin and skyship routes on the maps."],
+        label = L.Options.ShowHorde,
+        tooltip = L.Options.ShowHordeTooltip,
         default = true,
         apply = function()
             ns.UpdateTransports()
@@ -323,10 +283,10 @@ local OPTIONS = {
     },
     {
         key = "bothFactionsOnMap",
-        area = "World map",
+        area = "WorldMap",
         maps = "faction",
-        label = L["Show Both"],
-        tooltip = L["Shows the boat and skyship routes for both factions on the maps."],
+        label = L.Options.ShowBoth,
+        tooltip = L.Options.ShowBothTooltip,
         default = true,
         apply = function()
             ns.UpdateTransports()
@@ -334,14 +294,14 @@ local OPTIONS = {
     },
     {
         key = "vendorsOtherFaction",
-        area = "World map",
+        area = "WorldMap",
         -- Named after the other faction, as Show Horde vendors for an Alliance player; the
         -- faction is known when the settings are made at login.
         getLabel = function()
             local otherName = UnitFactionGroup("player") == "Horde" and FACTION_ALLIANCE or FACTION_HORDE
-            return L["Show %s vendors"]:format(otherName)
+            return L.Common.ShowNVendors:format(otherName)
         end,
-        tooltip = L["Also lists the vendors that only trade with the other faction in the Vendors window. Names are green for your own faction, red for the other faction and yellow for both."],
+        tooltip = L.Options.AlsoListsVendorsThatOnly,
         default = false,
         apply = function()
             ns.UpdateVendorList()
@@ -349,9 +309,9 @@ local OPTIONS = {
     },
     {
         key = "vendorsOnMinimap",
-        area = "World map",
-        label = L["Show selected vendors on the minimap"],
-        tooltip = L["Also shows the vendors you have selected in the Vendors window on the minimap. Point at one to see what it sells. The Vendors window has the same checkbox."],
+        area = "WorldMap",
+        label = L.Options.ShowSelectedVendorsOnMinimap,
+        tooltip = L.Options.ShowSelectedVendorsOnMinimapTooltip,
         default = false,
         apply = function()
             ns.UpdateVendorList()
@@ -360,9 +320,9 @@ local OPTIONS = {
     },
     {
         key = "vendorTextSize",
-        area = "World map",
-        label = L["Vendor list text size"],
-        tooltip = L["The size of the text in the Vendors window and in the window with a vendor's items. The windows grow with the text. The Aa button in the Vendors window changes it too."],
+        area = "WorldMap",
+        label = L.Options.VendorListTextSize,
+        tooltip = L.Options.VendorListTextSizeTooltip,
         default = "standard",
         choices = ns.TEXT_SIZES,
         apply = function()
@@ -372,29 +332,29 @@ local OPTIONS = {
     {
         -- A button, not a checkbox: it keeps no value of its own.
         button = true,
-        area = "World map",
-        label = L["Reset map button position"],
-        buttonText = L["Reset"],
-        tooltip = L["Puts the Mini Tweaker button on the world map back in its normal place in the top right corner, and the box with the Routes checkbox in the bottom left corner."],
+        area = "WorldMap",
+        label = L.Options.ResetMapButtonPosition,
+        buttonText = L.Options.Reset,
+        tooltip = L.Options.ResetMapButtonPositionTooltip,
         onClick = function()
             ns.ResetWorldMapButtonPosition()
         end,
     },
     {
         key = "moveWorldRefreshBar",
-        area = "World refresh",
-        label = L["Move world refresh bar"],
-        tooltip = L["Lets you move the World refresh bar: hold down Shift and drag it with the left mouse button. When this is off, the bar stays in its normal place."],
+        area = "WorldRefresh",
+        label = L.Options.MoveWorldRefreshBar,
+        tooltip = L.Options.MoveWorldRefreshBarTooltip,
         default = true,
         apply = ns.SetWorldRefreshMovable,
     },
     {
         -- A button, not a checkbox: it keeps no value of its own.
         button = true,
-        area = "World refresh",
-        label = L["Reset position"],
-        buttonText = L["Reset"],
-        tooltip = L["Puts the World refresh bar back in its normal place."],
+        area = "WorldRefresh",
+        label = L.Options.ResetPosition,
+        buttonText = L.Options.Reset,
+        tooltip = L.Options.ResetPositionTooltip,
         onClick = function()
             ns.ResetWorldRefreshPosition()
         end,
@@ -402,37 +362,37 @@ local OPTIONS = {
     {
         key = "hideDayCycle",
         area = "Minimap",
-        label = L["Hide day and night icon"],
-        tooltip = L["Removes the small day and night icon at the top of the minimap."],
+        label = L.Options.HideDayAndNightIcon,
+        tooltip = L.Options.HideDayAndNightIconTooltip,
         default = false,
         apply = ns.SetDayCycleHidden,
     },
     {
         key = "moveDayCycle",
         area = "Minimap",
-        label = L["Move day and night icon"],
-        tooltip = L["Lets you move the day and night icon: hold down Shift and drag it with the left mouse button. When this is off, the icon stays in its normal place."],
+        label = L.Options.MoveDayAndNightIcon,
+        tooltip = L.Options.MoveDayAndNightIconTooltip,
         default = true,
         apply = ns.SetDayCycleMovable,
     },
     {
         key = "dayCycleMoveMode",
         area = "Minimap",
-        label = L["Day and night icon position"],
-        tooltip = L["Follow minimap: the icon moves around the edge of the minimap and follows it when the minimap is moved.\nFree: the icon can be moved anywhere on the screen."],
+        label = L.Options.DayAndNightIconPosition,
+        tooltip = L.Options.DayAndNightIconPositionTooltip,
         default = "edge",
         choices = {
-            { value = "edge", label = L["Follow minimap"] },
-            { value = "free", label = L["Free"] },
+            { value = "edge", label = L.Options.FollowMinimap },
+            { value = "free", label = L.Options.Free },
         },
         apply = ns.SetDayCycleMoveMode,
     },
     {
         button = true,
         area = "Minimap",
-        label = L["Reset position"],
-        buttonText = L["Reset"],
-        tooltip = L["Puts the day and night icon back in its normal place on the minimap."],
+        label = L.Options.ResetPosition,
+        buttonText = L.Options.Reset,
+        tooltip = L.Options.ResetPositionTooltip2,
         onClick = function()
             ns.ResetDayCyclePosition()
         end,
@@ -443,7 +403,7 @@ local OPTIONS = {
 function ns.GetWorldMapOptions()
     local list = {}
     for _, option in ipairs(OPTIONS) do
-        if option.area == "World map" and option.key and not option.button then
+        if option.area == "WorldMap" and option.key and not option.button then
             table.insert(list, option)
         end
     end
@@ -470,7 +430,7 @@ local function GetAreas()
         end
     end
     table.sort(areas, function(a, b)
-        return L[a] < L[b]
+        return L.Areas[a] < L.Areas[b]
     end)
     return areas
 end
@@ -494,12 +454,40 @@ local function AttachPreview(initializer, createPreview)
     end)
 end
 
+-- The height of each text template in templates.xml, and the room kept under its text.
+local TEXT_TEMPLATES = {
+    MiniTweakerSettingsTextTemplate = { height = 64, gap = 20 },
+    MiniTweakerSettingsLineTemplate = { height = 20, gap = 8 },
+    MiniTweakerSettingsDescriptionTemplate = { height = 44, gap = 16 },
+}
+
+-- Measures how high a text is when it wraps in the settings list. Never anchored, so never drawn.
+local measureText = UIParent:CreateFontString(nil, "ARTWORK", "GameFontHighlight")
+
+local function TextHeight(text)
+    local list = SettingsPanel and SettingsPanel.GetSettingsList and SettingsPanel:GetSettingsList()
+    local width = list and list.ScrollBox and list.ScrollBox:GetWidth() or 0
+    if width <= 0 then
+        width = 600
+    end
+    -- The text has 37 to its left and 20 to its right (templates.xml).
+    measureText:SetWidth(width - 57)
+    measureText:SetText(text)
+    return math.ceil(measureText:GetStringHeight())
+end
+
 -- A row of text, built on a template in templates.xml (wrapping text unless another is given).
+-- The row grows when the text needs more lines than the template has room for, so no text is cut off.
 local function CreateTextInitializer(text, template)
-    local initializer = Settings.CreateElementInitializer(template or "MiniTweakerSettingsTextTemplate", {})
+    template = template or "MiniTweakerSettingsTextTemplate"
+    local size = TEXT_TEMPLATES[template]
+    local initializer = Settings.CreateElementInitializer(template, {})
     hooksecurefunc(initializer, "InitFrame", function(_, frame)
         frame.Text:SetText(text)
     end)
+    initializer.GetExtent = function()
+        return math.max(size.height, 4 + TextHeight(text) + size.gap)
+    end
     return initializer
 end
 
@@ -557,7 +545,7 @@ local function CreateAboutInitializer()
     for _, field in ipairs({ "Version", "Author" }) do
         local value = C_AddOns.GetAddOnMetadata(addonName, field)
         if value then
-            table.insert(lines, NORMAL_FONT_COLOR:WrapTextInColorCode(L[field] .. ":") .. " " .. value)
+            table.insert(lines, NORMAL_FONT_COLOR:WrapTextInColorCode(L.About[field] .. ":") .. " " .. value)
         end
     end
 
@@ -577,19 +565,19 @@ local function RegisterSettings()
     for _, option in ipairs(OPTIONS) do
         if not option.area then
             if option.heading then
-                layout:AddInitializer(CreateSettingsListSectionHeaderInitializer(L[option.heading]))
+                layout:AddInitializer(CreateSettingsListSectionHeaderInitializer(L.Areas[option.heading]))
             end
             AddOption(category, layout, option)
         end
     end
 
-    layout:AddInitializer(CreateSettingsListSectionHeaderInitializer(L["About"]))
+    layout:AddInitializer(CreateSettingsListSectionHeaderInitializer(L.Options.About))
     layout:AddInitializer(CreateAboutInitializer())
 
-    layout:AddInitializer(CreateSettingsListSectionHeaderInitializer(L["Changelog"]))
+    layout:AddInitializer(CreateSettingsListSectionHeaderInitializer(L.Options.Changelog))
     for _, entry in ipairs(CHANGELOG) do
         layout:AddInitializer(CreateTextInitializer(
-            NORMAL_FONT_COLOR:WrapTextInColorCode(entry.date and (entry.version .. " - " .. entry.date) or entry.version),
+            NORMAL_FONT_COLOR:WrapTextInColorCode(entry.date and (entry.version .. " - " .. FormatDate(entry.date)) or entry.version),
             "MiniTweakerSettingsLineTemplate"))
         for _, change in ipairs(entry.changes) do
             layout:AddInitializer(CreateTextInitializer("- " .. change, "MiniTweakerSettingsLineTemplate"))
@@ -601,7 +589,7 @@ local function RegisterSettings()
     local pagesByArea = {}
 
     for _, area in ipairs(GetAreas()) do
-        local subcategory, subLayout = Settings.RegisterVerticalLayoutSubcategory(category, L[area])
+        local subcategory, subLayout = Settings.RegisterVerticalLayoutSubcategory(category, L.Areas[area])
         pageAreas[subcategory] = area
         pagesByArea[area] = subcategory
         for _, option in ipairs(OPTIONS) do
@@ -630,11 +618,16 @@ local function RegisterSettings()
     SLASH_MINITWEAKER1 = "/minitweaker"
     SLASH_MINITWEAKER2 = "/mtw"
     -- /mtw vendor add and /mtw vendor remove add the target to the vendor list and take it off
-    -- again; /mtw log opens and closes the log window; anything else opens the options.
+    -- again; /mtw log opens and closes the log window; /mtw errors opens and closes the error
+    -- log window, /mtw errors clear empties it; anything else opens the options.
     SlashCmdList.MINITWEAKER = function(message)
         local command = message:lower():match("^%s*vendor%s+(%a+)%s*$")
         if message:lower():match("^%s*log%s*$") then
             ns.ToggleLogWindow()
+        elseif message:lower():match("^%s*errors%s*$") then
+            ns.ToggleErrorLogWindow()
+        elseif message:lower():match("^%s*errors%s+clear%s*$") then
+            ns.ClearErrorsFromCommand()
         elseif command == "add" then
             ns.AddTargetVendor()
         elseif command == "remove" then

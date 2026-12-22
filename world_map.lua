@@ -357,24 +357,24 @@ local TRANSPORT_BOAT_ICON_ATLAS = "FlightMaster_Ferry-Taxi_Frame_Gray"
 local TRANSPORT_AIR_ICON_ATLAS = "FlightMaster_VindicaarArgus-Taxi_Frame_Gray"
 local TRANSPORT_ICON_ATLAS = "ShipMissionIcon-Combat-Map"
 local TRANSPORT_ICON_FALLBACK_ATLAS = "TaxiNode_Continent_Neutral"
-local TRANSPORT_KIND_NAMES = { boat = L["Boat"], ferry = L["Ferry"], zeppelin = L["Zeppelin"], skyship = L["Skyship"], tram = L["Tram"] }
+local TRANSPORT_KIND_NAMES = { boat = L.WorldMap.Boat, ferry = L.WorldMap.Ferry, zeppelin = L.WorldMap.Zeppelin, skyship = L.WorldMap.Skyship, tram = L.WorldMap.Tram }
 -- Who a route is for, shown at the right of its line in the tooltip.
 local TRANSPORT_FACTIONS = {
     alliance = { text = FACTION_ALLIANCE, color = { 0.4, 0.6, 1 } },
     horde = { text = FACTION_HORDE, color = { 1, 0.35, 0.35 } },
-    both = { text = L["Both"], color = { 1, 0.82, 0 } },
+    both = { text = L.WorldMap.Both, color = { 1, 0.82, 0 } },
 }
 
 -- Written as "sec", not "s", which could be read as silver.
 local function FormatTravelTime(seconds)
     if seconds < 60 then
-        return L["%d sec"]:format(seconds)
+        return L.WorldMap.NSec:format(seconds)
     end
     -- Whole minutes without "0 sec".
     if seconds % 60 == 0 then
-        return L["%d min"]:format(seconds / 60)
+        return L.WorldMap.NMin:format(seconds / 60)
     end
-    return L["%d min %d sec"]:format(math.floor(seconds / 60), seconds % 60)
+    return L.WorldMap.NMinNSec:format(math.floor(seconds / 60), seconds % 60)
 end
 
 -- The route lines on the world and continent maps: each route in its own colour (from
@@ -478,7 +478,7 @@ end
 -- A route's lines in a stop's tooltip: where it goes, and when chosen its times and faction.
 local function AddDestinationLines(destination)
     local destinationStop = ns.TRANSPORT_STOPS[destination.stop]
-    local text = L["%s to %s, %s"]:format(TRANSPORT_KIND_NAMES[destination.kind],
+    local text = L.WorldMap.NToNN:format(TRANSPORT_KIND_NAMES[destination.kind],
         destinationStop.destination or destinationStop.name, ns.LocalZoneName(destinationStop.zone))
     local showDetails = MiniTweakerDB.transportDetailsOnMap
     if showDetails and destination.seconds then
@@ -492,7 +492,7 @@ local function AddDestinationLines(destination)
     end
     -- How long one may have to wait: a whole round of the route at most.
     if showDetails and destination.roundTrip and destination.wait then
-        GameTooltip:AddLine(("   " .. L["Round trip %s, waits %s at each stop"]):format(
+        GameTooltip:AddLine(("   " .. L.WorldMap.RoundTripNWaitsN):format(
             FormatTravelTime(destination.roundTrip), FormatTravelTime(destination.wait)), 0.7, 0.7, 0.7)
     end
 end
@@ -944,7 +944,7 @@ local function UpdateTransportLines()
                         end
                         DrawPath(points, color, 0)
                         AddPathObstacles(points, routeIndex)
-                        local outLabel, outWidth = CreateLabel(L["%s to %s"]:format(kindName, GetStopMapName(toStop)), color)
+                        local outLabel, outWidth = CreateLabel(L.WorldMap.NToN:format(kindName, GetStopMapName(toStop)), color)
                         -- Room for the texts along the line, clear of the rings at its ends.
                         local room = length - 4 * TRANSPORT_RING_RADIUS * pixel
                         if route.loop then
@@ -952,7 +952,7 @@ local function UpdateTransportLines()
                             DrawArrow(x, y, directionX, directionY, color)
                             RequestLabel(outLabel, outWidth, At, outWidth > room * 2 * TRANSPORT_LABEL_AT and MIDDLE_SHARES or START_SHARES, side, routeIndex)
                         else
-                            local backLabel, backWidth = CreateLabel(L["%s to %s"]:format(kindName, GetStopMapName(fromStop)), color)
+                            local backLabel, backWidth = CreateLabel(L.WorldMap.NToN:format(kindName, GetStopMapName(fromStop)), color)
                             -- On a line too short for both texts one after the other, they
                             -- go at its middle, one above the other on the same side, so
                             -- the line is not hidden between them.
@@ -1038,10 +1038,10 @@ end
 -- Tweaker shares with Pet Map and Flight Hub (map_button.lua). The menu's groups, by the
 -- maps option field in options.lua.
 local MAP_BUTTON_GROUPS = {
-    { maps = "zone", title = L["Zone maps"] },
-    { maps = "continent", title = L["Continent maps"] },
-    { maps = "worldAndContinent", title = L["World and continent maps"] },
-    { maps = "faction", title = L["Factions"] },
+    { maps = "zone", title = L.WorldMap.ZoneMaps },
+    { maps = "continent", title = L.WorldMap.ContinentMaps },
+    { maps = "worldAndContinent", title = L.WorldMap.WorldAndContinentMaps },
+    { maps = "faction", title = L.WorldMap.Factions },
 }
 
 -- Puts the map button and the box with the Routes checkbox back in their normal places.
@@ -1079,7 +1079,7 @@ local function RegisterMapButton()
         buildMenu = BuildMapMenu,
         addTooltip = function(tooltip)
             tooltip:AddLine("Mini Tweaker")
-            tooltip:AddLine(L["Click to choose what the map shows."], 1, 1, 1)
+            tooltip:AddLine(L.Common.ClickToChooseWhatMap, 1, 1, 1)
         end,
         getPlace = function()
             return MiniTweakerDB.worldMapButtonPlace
@@ -1096,9 +1096,9 @@ local function RegisterMapToggles()
         name = "Mini Tweaker",
         toggles = {
             {
-                label = L["Routes"],
+                label = L.WorldMap.Routes,
                 order = 1,
-                tooltip = L["Shows the boat, ferry, zeppelin, skyship and tram routes as lines on the world map and the continent maps."],
+                tooltip = L.WorldMap.RoutesTooltip,
                 get = function()
                     return MiniTweakerDB.transportRoutesOnMap
                 end,
@@ -1107,9 +1107,9 @@ local function RegisterMapToggles()
                 end,
             },
             {
-                label = L["Vendors"],
+                label = L.Common.Vendors,
                 order = 4,
-                tooltip = L["Shows a list of the vendors in the zone beside the zone map. Point at a vendor to see where it stands, and click to keep the spot on the map."],
+                tooltip = L.WorldMap.ShowsListOfVendorsIn,
                 get = function()
                     return MiniTweakerDB.vendorListOnMap
                 end,
